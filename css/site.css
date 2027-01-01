@@ -175,7 +175,6 @@ p{text-wrap:pretty}
 /* library */
 .lib{padding:clamp(28px,4.4svh,48px) var(--pad) clamp(12px,2svh,24px);background:linear-gradient(180deg,transparent,#000 22% 82%,transparent)}
 .lib>*{max-width:1480px;margin-inline:auto}
-.tip{margin-top:14px;font-style:italic;font-size:clamp(19px,1.5vw,22px);color:#e2d2ca}.tip b{font-weight:400;color:#ff9d2e}
 .covers{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.6vw,46px);margin-top:clamp(22px,3.4svh,36px)}
 .covers li:nth-child(2){--d:120ms}.covers li:nth-child(3){--d:240ms}.covers li:nth-child(4){--d:360ms}
 .covers a{display:block;text-decoration:none;-webkit-tap-highlight-color:transparent}
@@ -199,6 +198,7 @@ p{text-wrap:pretty}
 .js .shop.in{animation:fade .6s}
 .cov{position:relative}
 .cov img,.cov .cv{display:block;width:100%;height:auto;border-radius:3px;box-shadow:0 0 0 1px rgba(255,95,102,.35),0 24px 50px -12px #000,0 0 90px rgba(190,10,24,.3)}
+.cov .nx{position:absolute;inset:0;height:100%;opacity:0;transform:scale(1.045);transition:opacity .7s ease,transform .7s var(--out)}.cov .nx.on{opacity:1;transform:none}
 .cov .cv img{height:100%;box-shadow:none}
 .over{font:600 18px/1 var(--caps);letter-spacing:.14em;color:#ff7378}
 .buy h2{margin-top:6px;font-size:clamp(40px,4.3vw,68px);line-height:1.08}.buy h2+.over{margin-top:12px}
@@ -216,9 +216,9 @@ p{text-wrap:pretty}
 .edb{display:grid;margin-top:22px;padding-top:20px;border-top:1px solid rgba(255,95,102,.22)}.edb>.ed{min-width:0}
 .tabs .ed{display:none}.tabs .ed.on{display:block;animation:fade .3s}
 .ed h3{font:400 clamp(23px,2.05vw,32px)/1.2 var(--disp)}
+.ed .nm{margin-top:4px;font:italic 400 clamp(15px,1.1vw,18px)/1.4 var(--disp);opacity:.72}
 .ed h4{margin:14px 0 7px;font:600 17px/1.2 var(--caps);letter-spacing:.06em;color:#d9b9b1}
 .az{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:12px 0 8px}.az h4{margin:0}
-.az .tip{margin:0;padding-left:12px;border-left:1px solid rgba(255,115,120,.55);font-size:16.5px;line-height:1.25}
 .row{display:flex;flex-wrap:wrap;gap:8px}.row+.row{margin-top:12px}.lead+.row{margin-top:18px}
 .fm{display:inline-flex;flex-direction:column;justify-content:center;min-height:46px;padding:5px 15px 6px;border:1px solid rgba(243,216,208,.34);border-radius:2px;text-decoration:none;color:var(--bone);font-size:17px;line-height:1.2;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .3s,border-color .3s,color .3s}
 .fm b{font-weight:400}.fm em{font-size:15px;line-height:1.2;color:#d3bdb5;transition:color .3s}.fm svg{flex:none;width:17px;height:17px;fill:#f0a49f;transition:fill .3s}
@@ -228,7 +228,7 @@ p{text-wrap:pretty}
 .fm:active{background:#c4121c;color:#fff;transition-duration:.05s}
 @media(pointer:coarse){.sl{min-height:44px}}
 @media(min-width:901px){.eds{margin-top:22px}.eds button{width:clamp(58px,5.1vw,78px);height:clamp(46px,3.7vw,56px);font-size:clamp(17px,1.4vw,21px)}
-  .ed h4{font-size:clamp(17px,1.35vw,21px);margin:16px 0 9px}.az{margin:18px 0 10px}.az .tip{font-size:clamp(16.5px,1.3vw,20px)}.row{gap:10px}.row+.row{margin-top:14px}
+  .ed h4{font-size:clamp(17px,1.35vw,21px);margin:16px 0 9px}.az{margin:18px 0 10px}.row{gap:10px}.row+.row{margin-top:14px}
   .fm{min-height:clamp(46px,3.9vw,60px);padding:6px clamp(15px,1.45vw,24px) 7px;font-size:clamp(17px,1.38vw,21px)}.fm em{font-size:clamp(15px,1.16vw,18px)}.sl{min-height:clamp(42px,3.4vw,52px)}.fm svg{width:1.05em;height:1.05em}}
 
 /* author */
@@ -407,7 +407,7 @@ html:has(.thx){scrollbar-gutter:auto}
   .author{grid-template-columns:minmax(0,1fr);gap:28px}
   /* all four books on one screen: two and two on a phone, in one row on a tablet */
   .covers{margin-top:16px}.covers li{text-align:center}.covers b{margin:10px auto 0;font-size:clamp(17px,2.9vw,24px)}.covers em{margin-top:2px;font-size:clamp(14.5px,2vw,18px);line-height:1.3}
-  .shop{grid-template-columns:minmax(0,1fr);gap:16px;text-align:center}.cov{width:clamp(96px,27vw,170px);margin-inline:auto}
+  .shop{grid-template-columns:minmax(0,1fr);gap:16px;text-align:center}.cov{width:clamp(108px,33vw,210px);margin-inline:auto}
   .buy h2{margin-top:0;font-size:clamp(34px,9vw,52px)}.sh .vow{margin-top:6px;font-size:clamp(23px,6.3vw,38px)}.sh .vow+.lead{margin-top:6px}.lead{margin-inline:auto;font-size:clamp(17px,4.5vw,22px);line-height:1.36}.sh .row{justify-content:center}.ed h4{text-align:center}.az{justify-content:center;text-align:left}.fm{align-items:center}
   .az{flex-wrap:nowrap}
   .eds{margin-inline:auto;width:min(100% - 12px,352px)}.eds button{flex:1;width:auto}
@@ -421,7 +421,7 @@ html:has(.thx){scrollbar-gutter:auto}
 }
 
 @media(max-aspect-ratio:4/5) and (max-width:699px){
-  .lib{padding-top:20px}.lib .tip{margin-top:6px;font-size:16.5px;line-height:1.35}
+  .lib{padding-top:20px}
   /* four large books, two and two: the names stand under them at the left */
   .covers{grid-template-columns:repeat(2,42.4vw);justify-content:center;gap:16px 4.8vw;margin:14px calc(var(--pad)*-1) 0}.covers li{text-align:left}.covers b{display:block;width:max-content;max-width:100%;margin:10px 0 0;font-size:clamp(21px,6.2vw,34px);line-height:1.15;white-space:nowrap}.covers em{margin-top:2px;font-size:clamp(15px,4.2vw,22px)}
 }
@@ -447,7 +447,7 @@ html:has(.thx){scrollbar-gutter:auto}
   /* the arrows stand beside the page, not on its text */
   .rbar{left:18px;right:18px;bottom:auto;top:50%;width:auto;margin:0;transform:translateY(-50%);justify-content:space-between;pointer-events:none}.rbar .rb{pointer-events:auto}.rbar .dots{display:none}
   .hero{min-height:320px}.cap{bottom:27px}.l1,.say b{font-size:30px}.l2{font-size:12px;margin-top:.5em}.say p span{font-size:16px;margin-top:.2em}.say .vow{font-size:22px}.cta{margin-top:24px}.faces{top:-16px}.cta .btn{min-height:44px;height:44px}.swipe{top:calc(46% - 32px)}
-  .lib{padding-top:14px}.lib .tip{margin-top:4px;font-size:16px}.lib h2{font-size:32px}
+  .lib{padding-top:14px}.lib h2{font-size:32px}
   .shop{grid-template-columns:min(21vw,170px) minmax(0,1fr);gap:30px}.buy h2{font-size:34px}.sh .vow{font-size:25px}
   .covers{grid-template-columns:repeat(4,calc((100svh - 214px)/1.49));justify-content:center;gap:26px;margin-top:12px}.covers li{text-align:center}.covers b{margin:8px auto 0;font-size:17px}.covers em{margin-top:1px;font-size:14px;line-height:1.3}
 }
