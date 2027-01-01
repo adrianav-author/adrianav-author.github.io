@@ -37,6 +37,9 @@ window.MiaKit = {
     P = list.map(function (s) { var p = gl.createProgram(); [[gl.VERTEX_SHADER, s[0]], [gl.FRAGMENT_SHADER, s[1]]].forEach(function (q) { var h = gl.createShader(q[0]); gl.shaderSource(h, q[1]); gl.compileShader(h); gl.attachShader(p, h); }); gl.linkProgram(p); return p; });
     return new Promise(function (ok) { var n = 0; (function look() { if (gl.isContextLost() || ++n > 120 || P.every(function (p) { return gl.getProgramParameter(p, x.COMPLETION_STATUS_KHR); })) return ok(); setTimeout(look, 30); })(); });
   },
+  /* an open book on this screen: the whole spread, or one page enlarged for reading. s: dots in one unit of the book, y: its middle, over: how far a tall page may be moved up and down */
+  spread: function () { var w = innerWidth, h = innerHeight, one = w / h < .95; return { s: one ? Math.min(w * .95 / 12.4, h * .74 / 9.24) : Math.min(w * .84 / 12.4, h * .8 / 9.24), y: h * (one ? .47 : .485), over: 0 }; },
+  leaf: function (side) { var w = innerWidth, h = innerHeight, most = w * (side < 0 ? .97 : 1.09), p = Math.min(most, Math.max(500, h * .8 / 1.488)), a = h - 84, q = p * 1.488; return { s: p / 6.05, y: 6 + a / 2, over: Math.max(0, (q - a) / 2 + 6) }; },
   /* the clip as a whole: it loops and restarts without asking the network again */
   clip: function (u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.blob(); }).then(function (b) { return URL.createObjectURL(b.type ? b : new Blob([b], { type: 'video/mp4' })); }).catch(function () { return u; }); }
 };

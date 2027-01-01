@@ -20,7 +20,7 @@ var BG = ['precision highp float;uniform vec2 uR;uniform float uT,uD;uniform vec
 var UP = ['precision highp float;uniform sampler2D uS;uniform vec2 uR;uniform float uD;', NOISE, 'void main(){vec2 f=gl_FragCoord.xy/uD;vec3 c=texture2D(uS,f/uR).rgb;gl_FragColor=vec4(c*c+(h(gl_FragCoord.xy)-.5)*.011,1.);}'].join('\n');
 /* how the heads (x, y, turn) and her neck (x, y) move in every frame of the clip: Mia, her neck, Logan, Nick. What they wear moves with them */
 var POSE = { still: [-1,-2,3,-12,-26,0,0,0,0,0,0], clip: [-1,-1,3,-13,-26,0,0,0,0,1,0,-1,0,3,-14,-25,0,0,0,0,1,-1,-2,1,3,-17,-28,0,-2,0,1,2,-2,-2,3,3,-19,-37,0,-3,0,2,4,-2,-2,3,2,-19,-55,-1,-4,1,3,3,-2,-2,3,1,-15,-80,-1,-6,1,4,3,-2,-2,4,0,-11,-111,-2,-7,1,5,2,-2,-3,4,-1,-7,-139,-2,-8,1,6,1,-2,-4,3,-1,-6,-157,-1,-9,2,6,0,-3,-3,3,0,-10,-161,-1,-9,2,7,1,-3,-1,5,1,-17,-150,-1,-10,3,7,3,-3,0,6,2,-27,-129,-1,-10,4,8,5,-3,2,6,4,-36,-107,-1,-10,5,7,4,-3,3,5,6,-42,-87,-1,-9,6,7,3,-3,5,5,8,-44,-69,-1,-9,7,7,3,-3,6,5,10,-44,-51,-1,-9,7,7,3,-3,6,5,10,-41,-34,-1,-9,6,7,3,-2,6,5,10,-38,-19,-2,-10,6,7,2,-2,5,4,10,-34,-5,-2,-11,5,7,2,-1,4,3,10,-30,8,-2,-11,5,7,3,0,4,-1,9,-26,14,-2,-11,4,8,2,0,3,-7,8,-22,15,-2,-11,3,9,1,0,2,-12,7,-18,15,-3,-11,3,9,1,0,1,-15,6,-15,14,-3,-11,2,9,1,0,1,-18,6,-12,13,-3,-10,2,9,0,0,1,-19,5,-10,14,-2,-10,1,9,0,0,1,-17,5,-8,17,-2,-10,0,8,1,-1,0,-14,4,-6,19,-2,-11,0,8,2,-1,-2,-13,4,-5,20,-2,-11,-1,8,2,-1,-3,-14,3,-5,21,-3,-11,-1,8,2,-1,-2,-14,3,-5,23,-3,-11,-1,8,3,-1,-1,-15,4,-5,24,-2,-11,-1,8,3,-1,-1,-15,4,-6,26,-1,-11,-1,8,2,-1,0,-13,4,-8,30,-1,-11,0,7,2,-1,-1,-10,5,-10,34,0,-11,1,7,4,-2,0,-7,5,-12,38,0,-11,2,7,5,-2,0,-7,6,-14,41,0,-11,3,8,5,-2,1,-6,6,-17,46,0,-12,4,7,4,-2,2,-5,7,-21,51,0,-12,5,7,4,-3,2,-3,8,-26,56,0,-12,6,6,4,-3,2,-1,8,-29,61,0,-12,6,7,3,-2,0,5,9,-31,68,0,-12,7,7,3,-2,-5,13,10,-31,76,0,-11,7,7,4,-1,-9,18,10,-29,84,0,-10,7,7,7,0,-11,17,9,-26,90,0,-10,7,6,7,1,-10,13,7,-20,94,-1,-10,7,6,7,1,-8,9,6,-13,97,-2,-11,7,6,7,2,-5,6,5,-6,101,-2,-11,6,6,8,3,-4,3,4,1,103,-2,-11,5,7,7,4,-3,3,3,7,105,-1,-11,5,6,7,4,-3,5,3,10,108,-1,-10,4,6,8,4,-3,7,3,10,109,-1,-10,4,5,10,4,-2,3,3,6,107,-1,-10,3,5,10,4,-1,-5,3,2,103,-1,-10,3,5,9,4,2,-13,3,-3,99,-1,-11,2,5,9,3,5,-20,4,-6,96,-1,-10,2,4,8,3,7,-23,4,-7,94,-1,-10,1,4,7,3,8,-19,4,-8,96,-2,-9,1,3,8,2,6,-10,4,-7,99,-2,-8,1,3,10,2,3,-1,3,-4,101,-2,-6,0,3,11,2,1,4,2,1,101,-3,-5,0,3,11,2,-1,7,1,6,99,-3,-4,1,3,10,2,-2,4,0,12,94,-3,-3,1,3,10,2,-4,-1,-1,17,88,-2,-2,2,3,11,2,-5,-4,-2,21,84,-2,-2,3,3,10,2,-5,-5,-3,24,81,-1,-3,3,4,10,2,-5,-4,-3,25,80,-1,-3,3,3,11,2,-5,-3,-4,25,77,-1,-3,4,3,12,2,-5,-4,-4,24,71,-2,-3,4,3,12,2,-5,-7,-4,24,63,-2,-3,5,3,11,2,-5,-8,-5,24,58,-2,-3,6,3,11,2,-6,-9,-6,26,53,-2,-3,6,3,10,2,-7,-9,-7,28,49,-2,-2,7,3,10,2,-7,-8,-7,29,46,-2,-2,8,3,10,2,-8,-5,-7,31,45,-2,-1,8,3,12,2,-9,-3,-7,31,44,-2,0,8,3,12,3,-9,-2,-7,30,41,-2,1,8,4,12,3,-8,-4,-6,27,38,-2,1,8,4,11,3,-6,-6,-5,21,34,-3,1,8,4,12,2,-3,-9,-3,16,28,-3,1,7,4,12,2,-1,-11,-2,10,21,-3,0,7,4,9,1,0,-11,-2,6,14,-4,1,6,3,8,0,0,-7,-2,2,8,-4,1,6,3,9,-1,0,-4,-1,-1,1,-4,2,5,4,11,-2,1,-3,-1,-5,-8,-4,3,4,4,10,-2,2,-4,-1,-8,-18,-4,3,4,4,8,-3,3,-4,-1,-9,-26,-4,3,4,4,8,-3,3,-2,-2,-7,-33,-3,2,4,4,9,-3,2,-2,-2,-4,-42,-3,2,5,5,9,-3,0,-2,-3,1,-51,-2,2,5,5,8,-3,-3,-1,-5,8,-60,-3,2,6,5,7,-4,-5,2,-6,16,-67,-3,3,6,5,8,-4,-6,2,-8,24,-74,-3,4,7,6,8,-4,-7,1,-8,30,-79,-3,4,7,6,8,-4,-7,1,-9,33,-81,-3,4,7,5,7,-4,-7,1,-10,35,-82,-4,4,7,5,6,-4,-6,1,-10,35,-84,-4,4,7,4,3,-4,-5,1,-9,33,-84,-4,4,7,4,2,-4,-3,3,-8,29,-82,-4,5,6,4,3,-3,-2,5,-7,22,-78,-4,6,6,4,3,-2,-1,5,-6,16,-74,-4,6,5,4,1,-2,1,3,-5,11,-70,-4,6,5,4,-2,-1,2,2,-4,6,-65,-5,6,4,4,-2,0,3,2,-3,3,-61,-5,6,4,4,-1,1,3,3,-3,2,-59,-5,6,4,4,-1,2,2,3,-4,3,-59,-5,6,4,4,0,2,1,5,-4,4,-60,-4,7,5,4,2,3,-1,6,-4,5,-60,-4,7,5,4,4,3,-2,6,-5,6,-61,-4,8,5,4,4,3,-2,6,-5,6,-63,-5,8,5,4,3,3,-2,6,-5,6,-66,-5,8,5,4,1,3,0,6,-5,5,-67,-5,8,5,4,-1,3,1,6,-5,3,-66,-4,8,6,3,-2,3,1,8,-4,2,-63,-4,7,6,3,-1,2,1,9,-4,1,-59,-4,7,7,3,0,2,0,8,-4,2,-56,-3,7,7,3,1,2,-1,7,-5,6,-55,-3,7,7,3,-1,2,-3,7,-6,11,-54,-4,8,7,3,-2,2,-5,6,-7,18,-52,-5,9,7,3,-3,2,-7,6,-8,25,-53,-5,10,7,3,-4,2,-8,4,-9,31,-54,-5,11,6,2,-5,1,-8,4,-10,34,-53,-6,11,6,2,-4,1,-8,5,-9,34,-49,-6,12,5,3,-1,1,-7,7,-8,31,-45,-5,13,5,3,0,1,-5,8,-7,26,-43,-5,14,5,3,0,1,-3,7,-5,20,-40,-6,15,5,3,-2,1,0,7,-4,13,-35,-6,15,5,2,-1,1,3,6,-2,6,-30,-6,15,5,2,0,2,5,5,0,0,-26,-5,15,6,2,0,2,6,4,1,-4,-23,-5,15,6,2,-1,3,6,5,1,-6,-18,-5,15,7,2,-1,3,5,6,1,-6,-14,-4,15,7,2,0,3,3,6,0,-5,-13,-4,15,7,2,1,3,1,5,-1,-2,-13,-4,15,7,1,2,3,-1,4,-2,3,-13,-5,15,7,2,4,3,-2,5,-4,8,-13,-5,14,7,2,4,3,-4,5,-5,12,-15,-5,13,6,1,3,3,-4,5,-6,16,-17,-5,13,5,0,2,3,-4,7,-6,19,-17,-5,12,4,-1,3,3,-4,8,-6,21,-17,-5,12,3,-1,5,2,-6,9,-4,22,-17,-6,12,3,-1,6,2,-7,8,-3,20,-17,-6,13,4,-2,5,3,-4,6,-2,17,-16,-6,12,4,-2,4,3,-1,4,-2,13,-15,-5,12,5,-2,5,3,0,3,-1,8,-16,-4,11,6,-2,5,3,1,2,0,3,-18,-5,11,6,-2,6,3,0,4,1,-2,-18,-5,11,7,-2,6,3,-1,7,2,-7,-17,-5,11,7,-1,6,3,-5,9,3,-13,-17,-6,11,7,-1,4,2,-9,10,5,-19,-15,-6,11,7,-1,3,2,-11,11,6,-24,-13,-6,10,6,-1,3,2,-9,10,7,-27,-11,-6,9,5,-1,2,2,-4,7,7,-29,-10,-5,7,4,0,1,2,1,5,7,-29,-11,-4,6,3,0,3,1,3,5,7,-29,-11,-3,5,2,0,4,1,3,6,7,-27,-13,-2,5,2,0,5,1,2,4,6,-24,-15,-1,4,1,0,4,1,2,2,5,-21,-19,-1,4,1,0,4,1,1,1,4,-17,-23,-1,3,1,0,3,1,0,-1,3,-14,-25,-1,1,0,0,2,0] };
-var FS = ['precision highp float;uniform sampler2D uV,uK,uO,uS,uH,uC,uG;uniform vec2 uM[3],uN;uniform vec3 uF[3],uP;uniform vec4 uQ[2];uniform vec2 uR;uniform float uD,uT;uniform vec4 uB[3],uE[3];uniform vec3 uA[3];', NOISE,
+var FS = ['precision highp float;uniform sampler2D uV,uK,uO,uS,uH,uC,uG;uniform vec2 uM[3],uN;uniform vec3 uF[3],uP;uniform vec4 uQ[2];uniform vec2 uR;uniform float uD,uT,uW;uniform vec4 uB[3],uE[3];uniform vec3 uA[3];', NOISE,
 /* uB: eye x, eye y, head height, light. uE: front, blur, rim side, warmth. uA: eye x, eye y, head height inside the 600x860 tile */
 'float msk(float i,vec2 t){if(t.x<.003||t.x>.997||t.y<.0015||t.y>.998)return 0.;return texture2D(uK,vec2((i+t.x)/3.,t.y)).r*smoothstep(0.,.035,t.x)*smoothstep(1.,.965,t.x)*smoothstep(1.,.8,t.y);}',
 'vec3 tx(float i,vec2 t){t=clamp(t,vec2(.004,.002),vec2(.996,.998));return texture2D(uV,vec2((i+t.x)/3.,t.y)).rgb;}',
@@ -38,11 +38,13 @@ var FS = ['precision highp float;uniform sampler2D uV,uK,uO,uS,uH,uC,uG;uniform 
 /* the place behind a man: comes up out of the smoke */
 'vec4 place(sampler2D S,vec4 R,float k,vec2 f,vec4 m){if(k<.004)return vec4(0.);vec2 t=(f-R.xy)/R.zw;if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)return vec4(0.);float a=smoothstep(0.,m.x,t.x)*smoothstep(1.,1.-m.y,t.x)*smoothstep(0.,m.z,t.y)*smoothstep(1.,1.-m.w,t.y);',
 ' a*=smoothstep(0.,.5,k*1.5-(1.-t.y)*.35-fb(t*vec2(3.,4.)+uT*.03)*.65);vec3 c=texture2D(S,t).rgb;c*=vec3(1.05,.97,.94)*(.55+.45*k)*(1.+1.25*smoothstep(.56,.84,t.y));return vec4(c,1.)*a;}',
+/* on a tall screen the car and the motorcycle stand before the man: v is where they come out of the picture */
+'vec4 fore(sampler2D S,vec4 R,float k,vec2 f,vec4 m,vec2 v){return place(S,R,k,f,m)*smoothstep(v.x,v.y,(f.y-R.y)/R.w);}',
 'vec4 ov(vec4 d,vec4 s,float k){return s*k+d*(1.-s.a*k);}',
 'void main(){vec2 f=gl_FragCoord.xy/uD;f.y=uR.y-f.y;',
 'vec4 L=per(0.,f,uB[0],uE[0],uA[0])*uP.x,M=per(1.,f,uB[1],uE[1],uA[1])*uP.y,N=per(2.,f,uB[2],uE[2],uA[2])*uP.z;',
 'L=ov(L,wear(uS,vec4(40.,0.,540.,800.),uM[0],uF[0],vec2(0.),0.,f,uB[0],uE[0],uA[0]),1.);vec2 hq=uA[2].xy+(f-uB[2].xy)/uB[2].z*uA[2].z;N*=1.-smoothstep(.45,.85,uM[2].x)*smoothstep(.9,1.,length((hq-vec2(313.,400.))/vec2(215.,290.)))*smoothstep(583.,517.,hq.y);N=ov(N,wear(uH,vec4(50.,60.,530.,750.),uM[2],uF[2],vec2(0.),0.,f,uB[2],uE[2],uA[2]),1.);',
-'vec4 c=place(uC,uQ[0],uM[0].x,f,vec4(.05,.4,.1,.16));c=ov(c,place(uG,uQ[1],uM[2].x,f,vec4(.22,.1,.22,.16)),1.);c=ov(c,L,1.);c=ov(c,N,1.);c=ov(c,M,1.);c=ov(c,wear(uO,vec4(66.667,-283.333,483.333,1033.333),uM[1],uF[1],uN,1.,f,uB[1],uE[1],uA[1]),1.);c=ov(c,L,uE[0].x);c=ov(c,N,uE[2].x);gl_FragColor=c;}'].join('\n');
+'vec4 c=place(uC,uQ[0],uM[0].x,f,vec4(.05,.4,.1,.16));if(uW>.5)c=ov(c,vec4(.0004,.0001,.0002,.97)*uM[2].x*smoothstep(uQ[1].y*.1,uQ[1].y+uQ[1].w*.15,f.y),1.);c=ov(c,place(uG,uQ[1],uM[2].x,f,vec4(.22,.1,.22,.16)),1.);if(uW>.5){vec2 s=(f-uB[0].xy-vec2(0.,uB[0].z*.5))/(uB[0].z*vec2(.56,.34));c.rgb*=1.-.9*uM[0].x*exp(-dot(s,s));}c=ov(c,L,1.);c=ov(c,N,1.);c=ov(c,M,1.);c=ov(c,wear(uO,vec4(66.667,-283.333,483.333,1033.333),uM[1],uF[1],uN,1.,f,uB[1],uE[1],uA[1]),1.);c=ov(c,L,uE[0].x);c=ov(c,N,uE[2].x);if(uW>.5){c=ov(c,fore(uC,uQ[0],uM[0].x,f,vec4(.07,.07,.01,.07),vec2(.575,.625)),1.);c=ov(c,fore(uG,uQ[1],uM[2].x,f,vec4(.1,.1,.01,.05),vec2(.03,.2)),1.);}gl_FragColor=c;}'].join('\n');
 
 var TILE = [[313, 400, 690], [311, 325, 595], [323, 400, 622]]; /* eye line and head height in each tile */
 
@@ -79,11 +81,13 @@ window.MiaTrio = function (o) {
   var small = { t: tex(new ImageData(4, 4)), f: gl && gl.createFramebuffer(), w: 0, h: 0 };
   var img = window.MiaKit.img;
 
-  var w = 0, h = 0, dpr = 1, tall = false, cur = -1, now = null, T = 0, last = 0, run = false, vis = true, ready = false, tV, tK, vid = null, vt = -1, mx = 0, my = 0, sx = 0, sy = 0, back, front, n = 0, slow = 0, worn = [null, null, null], spots = [null, null], rv = [0, 0, 0], gl3 = [9, 9, 9], pose = POSE.still, mt = -1, wear = false, linger = false; /* linger: the pointer came to her from one of the men */
+  var w = 0, h = 0, dpr = 1, tall = false, cur = -1, now = null, T = 0, last = 0, run = false, vis = true, ready = false, tV, tK, vid = null, vt = -1, mx = 0, my = 0, sx = 0, sy = 0, back, front, n = 0, slow = 0, worn = [null, null, null], spots = [null, null], rv = [0, 0, 0], gl3 = [9, 9, 9], pose = POSE.still, mt = -1, wear = false, linger = false, way = 1, pull = 0, off = 0; /* way: the side the next one comes from; pull: how far the finger has drawn the people; linger: the pointer came to her from one of the men */
+  var touch = matchMedia('(hover: none)').matches;
   function rnd(a, b) { return a + Math.random() * (b - a); }
 
   function dressed(i) { return i === 1 ? !!worn[1] : !!(worn[i] && spots[i ? 1 : 0]); }
-  function layout(act) { /* [x, y, head, light, front, blur, presence] for Logan, Mia, Nick */
+  function layout(act) { var r = plan(act), k; if (!tall && touch && h < 520) { k = 1 - 104 / h; r.forEach(function (q) { q[0] = w / 2 + (q[0] - w / 2) * Math.max(k, .88); q[1] = 68 + q[1] * k; q[2] *= k; }); } return r; } /* a phone on its side: the faces stand lower than its header */
+  function plan(act) { /* [x, y, head, light, front, blur, presence] for Logan, Mia, Nick */
     var r, u, on = act >= 0 && dressed(act);
     if (tall) {
       u = Math.min(h, w * 2.1); var c = w / 2, H = Math.min(w * .8, h * .365), S = Math.min(w * .66, h * .31), yt = h * .083 + S * .47, yc = yt + S * .31 + H * .41;
@@ -91,7 +95,7 @@ window.MiaTrio = function (o) {
       if (act < 0 && wear) r = [[w * .2, yt, S * .96, .5, 0, .7], [c, h * .07 + Math.min(w * .72, h * .335) * .97, Math.min(w * .72, h * .335), 1.04, 0, 0], [w * .8, yt, S * .93, .6, 0, .7]];
       if (act === 0) r = [[c, yc - H * .02, H * 1.06, 1.06, 1, 0], [w * .24, yt + S * .03, S * .94, .5, 0, 1], [w * .82, yt, S * .94, .52, 0, 1]];
       if (act === 2) r = [[w * .18, yt, S * .94, .46, 0, 1], [w * .76, yt + S * .03, S * .94, .5, 0, 1], [c, yc - H * .02, H * 1.06, 1.3, 1, 0]];
-      if (on) r = act ? [[w * -.1, yt, S * .9, .3, 0, 1, 0], [w * .2, yt, S * .9, .4, 0, 1, 0], [w * .36, h * .3, H * .84, 1.3, 1, 0]] : [[w * .63, h * .295, H * .84, 1.08, 1, 0], [w * .8, yt, S * .9, .4, 0, 1, 0], [w * 1.1, yt, S * .9, .4, 0, 1, 0]];
+      if (on) { /* alone in the middle, the others have gone aside */ var q = stand(); r = [0, 1, 2].map(function (i) { return i === act ? [c, q.y, q.H, i ? 1.3 : 1.08, 1, 0, 1] : [c - way * w * .8, q.y, q.H * .9, .5, 0, .6, 0]; }); }
       return r;
     }
     var d = Math.min(w * .285, h * .565), m = w / 2, e = h * .378, k = h * .63;
@@ -101,11 +105,14 @@ window.MiaTrio = function (o) {
     if (act === 2) r = [[m - d * 1.12, h * .36, k * .8, .38, 0, 1.1], [m - d * .3, h * .365, k * .8, .46, 0, 1], [m + d * .62, h * .4, k * 1.0, 1.32, 1, 0]];
     /* dressed, he leaves room for the place behind him */
     if (on) r = act ? [[m - d * 1.38, h * .36, k * .76, .3, 0, 1.2], [m - d * .68, h * .365, k * .78, .4, 0, 1.1], [m + d * .18, h * .375, k * .85, 1.32, 1, 0]] : [[m - d * .2, h * .372, k * .95, 1.08, 1, 0], [m + d * .7, h * .365, k * .78, .4, 0, 1.1], [m + d * 1.4, h * .36, k * .76, .34, 0, 1.2]];
+    if (on && touch && w / h < 1.7) { r[act][2] *= .82; r[act][1] = h * .34; r.forEach(function (q) { q[0] += act ? -d * .46 : d * .24; }); } /* a tablet on its side: the head gives way to the car and the motorcycle */
     return r;
   }
+  /* a tall screen: the head above, the car or the motorcycle under it, the words at the bottom */
+  function stand() { var H = Math.min(w * .6, h * .277), y = Math.max(80, h * .1) + H * .55; return { H: H, y: y, t: y + H * .43, b: h - (132 + w * .235) }; }
   function places() { /* where the city and the motorcycle stand: x, y, width, height */
     var a, b;
-    if (tall) { a = Math.min(h * .76, w * 1.64); b = Math.min(w * 1.12, h * .54); return [[-w * .15 - sx * 4, h * .4 - a * .5, a * .7895, a], [w * 1.03 - b * .95 - sx * 4, h * .69 - b * .7778 * .88, b, b * .7778]]; }
+    if (tall) { var q = stand(), z = q.b - q.t; a = Math.min(w * 1.52, z * 3.05); b = Math.min(w * 1.3, z * 1.95); return [[w / 2 - a * .395 + off * .6, q.b - a * .9, a * .7895, a], [w / 2 - b * .505 + off * .6, q.b - b * .7778 * .925, b, b * .7778]]; }
     a = Math.min(h * .96, w * .62); b = Math.min(h * .9, w * .5);
     var x0 = Math.max(-a * .05, w / 2 - h * 1.1); return [[x0 - sx * 10, h * -.045 + sy * 5, a * .7895, a], [Math.min(w + b * .03, w / 2 + h * 1.12) - b - sx * 10, h * .83 - b * .7778 * .93 + sy * 5, b, b * .7778]];
   }
@@ -133,7 +140,7 @@ window.MiaTrio = function (o) {
 
   function approach(a, b, k, dt) { return b + (a - b) * Math.exp(-k * dt); }
   function step(dt) {
-    T += dt; var t = layout(cur); sx = approach(sx, mx, 2.6, dt); sy = approach(sy, my, 2.6, dt);
+    T += dt; var t = layout(cur); off = approach(off, pull, 16, dt); sx = approach(sx, mx, 2.6, dt); sy = approach(sy, my, 2.6, dt);
     for (var i = 0; i < 3; i++) for (var j = 0; j < 7; j++) now[i][j] = approach(now[i][j] === undefined ? 1 : now[i][j], t[i][j] === undefined ? 1 : t[i][j], j === 4 ? (t[i][4] ? 4.6 : 3.4) : 3.1, dt);
     for (i = 0; i < 3; i++) { var on = (i === 1 ? wear && cur < 0 : cur === i) && dressed(i), g = on ? 1 : 0; rv[i] = approach(rv[i], g, on ? (i === 1 ? 2.7 : 2.2) : 3.8, dt); if (Math.abs(rv[i] - g) < .005) rv[i] = g; gl3[i] += dt * .95; }
     back.step(dt); front.step(dt);
@@ -151,19 +158,22 @@ window.MiaTrio = function (o) {
   }
   function fade(j, m, f) { /* the place behind a man has soft edges */
     if (fades[j]) return fades[j]; var c = fades[j] = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }), w = c.width = 640, h = c.height = Math.round(640 * m.height / m.width); x.drawImage(m, 0, 0, w, h); x.globalCompositeOperation = 'destination-in';
-    [[w, 0, f[0], f[1]], [0, h, f[2], f[3]]].forEach(function (k) { var g = x.createLinearGradient(0, 0, k[0], k[1]); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(k[2], '#000'); g.addColorStop(1 - k[3], '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }); return c;
+    [[w, 0, f[0], f[1]], [0, h, f[2], f[3]]].forEach(function (k) { var g = x.createLinearGradient(0, 0, k[0], k[1]); g.addColorStop(k[0] ? 0 : f[4] || 0, 'rgba(0,0,0,0)'); g.addColorStop(k[2], '#000'); g.addColorStop(1 - k[3], '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }); return c;
   }
   function draw2() {
     var x = X2, i, g, R = places(), at = []; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.globalAlpha = 1; x.fillStyle = '#060203'; x.fillRect(0, 0, w, h); if (vid && vid.readyState > 1 && vid.currentTime !== vt) pass();
     g = x.createRadialGradient(w / 2, h * .36, 0, w / 2, h * .36, Math.max(w * .5, h * .62)); g.addColorStop(0, 'rgba(112,16,28,.62)'); g.addColorStop(.55, 'rgba(52,7,13,.5)'); g.addColorStop(1, 'rgba(6,2,3,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-    for (i = 0; i < 3; i++) { var s = now[i], fr = i === 1 ? 1 - Math.max(now[0][4], now[2][4]) : s[4], k = (tall ? 0 : 1) * (5 + 9 * fr) * (w / 1500), b = at[i] = [s[0] + sx * k, s[1] - sy * k * .6, s[2]]; x.globalAlpha = pres(i); g = x.createRadialGradient(b[0], b[1], b[2] * .3, b[0], b[1], b[2] * .84); g.addColorStop(0, 'rgba(5,1,2,.95)'); g.addColorStop(1, 'rgba(5,1,2,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+    for (i = 0; i < 3; i++) { var s = now[i], fr = i === 1 ? 1 - Math.max(now[0][4], now[2][4]) : s[4], k = (tall ? 0 : 1) * (5 + 9 * fr) * (w / 1500), b = at[i] = [s[0] + sx * k + off, s[1] - sy * k * .6, s[2]]; x.globalAlpha = pres(i); g = x.createRadialGradient(b[0], b[1], b[2] * .3, b[0], b[1], b[2] * .84); g.addColorStop(0, 'rgba(5,1,2,.95)'); g.addColorStop(1, 'rgba(5,1,2,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+    if (tall && rv[2] > .01) { var v = R[1]; x.globalAlpha = rv[2]; g = x.createLinearGradient(0, v[1] * .1, 0, v[1] + v[3] * .15); g.addColorStop(0, 'rgba(4,2,3,0)'); g.addColorStop(1, 'rgba(4,2,3,.97)'); x.fillStyle = g; x.fillRect(0, 0, w, h); } /* no edges round the motorcycle */
     [[0, 0, [.05, .4, .1, .16]], [1, 2, [.22, .1, .22, .16]]].forEach(function (j) { if (!spots[j[0]] || rv[j[1]] < .01) return; var r = R[j[0]]; x.globalAlpha = rv[j[1]]; x.drawImage(fade(j[0], spots[j[0]], j[2]), r[0], r[1], r[2], r[3]); });
+    if (tall && rv[0] > .01) { var e = at[0]; x.save(); x.globalAlpha = rv[0]; x.translate(e[0], e[1] + e[2] * .5); x.scale(1, .62); g = x.createRadialGradient(0, 0, 0, 0, 0, e[2] * .9); g.addColorStop(0, 'rgba(4,2,3,.9)'); g.addColorStop(.45, 'rgba(4,2,3,.55)'); g.addColorStop(1, 'rgba(4,2,3,0)'); x.fillStyle = g; x.fillRect(-e[2], -e[2], e[2] * 2, e[2] * 2); x.restore(); } /* his shoulders go into the shade */
     function one(i, al) {
       var b = at[i], T3 = TILE[i], z = b[2] / T3[2], H = [[pose[5], pose[6], pose[7]], [pose[0], pose[1], pose[2]], [pose[8], pose[9], pose[10]]][i], r = [[40, 0, 540, 800], [66.667, -283.333, 483.333, 1033.333], [50, 60, 530, 750]][i]; al *= pres(i); if (al < .01) return;
       x.globalAlpha = al; x.drawImage(cards[i], b[0] - T3[0] * z, b[1] - T3[1] * z, 600 * z, 860 * z);
       if (worn[i] && rv[i] > .01) { x.save(); x.globalAlpha = al * rv[i]; x.translate(b[0], b[1]); x.scale(z, z); x.translate(H[0] / 10, H[1] / 10); x.rotate(H[2] / 1000); x.drawImage(worn[i], r[0] - T3[0], r[1] - T3[1], r[2], r[3]); x.restore(); }
     }
-    x.imageSmoothingQuality = 'high'; for (i = 0; i < 3; i++) card(i); one(0, 1); one(2, 1); one(1, 1); one(0, now[0][4]); one(2, now[2][4]); x.globalAlpha = 1;
+    x.imageSmoothingQuality = 'high'; for (i = 0; i < 3; i++) card(i); one(0, 1); one(2, 1); one(1, 1); one(0, now[0][4]); one(2, now[2][4]);
+    if (tall) [[0, 0, [.07, .07, .625, .07, .575]], [1, 2, [.1, .1, .2, .05, .03]]].forEach(function (j) { if (!spots[j[0]] || rv[j[1]] < .01) return; var r = R[j[0]]; x.globalAlpha = rv[j[1]]; x.drawImage(fade(j[0] + 2, spots[j[0]], j[2]), r[0], r[1], r[2], r[3]); }); x.globalAlpha = 1;
   }
   function draw() {
     if (flat) return draw2(); gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.DEPTH_BUFFER_BIT); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
@@ -182,10 +192,10 @@ window.MiaTrio = function (o) {
     [['uO', worn[1]], ['uS', worn[0]], ['uH', worn[2]], ['uC', spots[0]], ['uG', spots[1]]].forEach(function (v, j) { gl.activeTexture(gl.TEXTURE2 + j); gl.bindTexture(gl.TEXTURE_2D, v[1] || tK); gl.uniform1i(P.u(v[0]), 2 + j); });
     for (var j = 0; j < 3; j++) fl.push(rv[j], gl3[j]); gl.uniform2fv(P.u('uM[0]'), fl); gl.uniform4f(P.u('uQ[0]'), R[0][0], R[0][1], R[0][2], R[0][3]); gl.uniform4f(P.u('uQ[1]'), R[1][0], R[1][1], R[1][2], R[1][3]);
     gl.uniform3f(P.u('uP'), pres(0), pres(1), pres(2)); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tK); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tV);
-    gl.uniform1i(P.u('uV'), 0); gl.uniform1i(P.u('uK'), 1); gl.uniform2f(P.u('uR'), w, h); gl.uniform1f(P.u('uD'), dpr);
+    gl.uniform1i(P.u('uV'), 0); gl.uniform1i(P.u('uK'), 1); gl.uniform2f(P.u('uR'), w, h); gl.uniform1f(P.u('uD'), dpr); gl.uniform1f(P.u('uW'), tall ? 1 : 0);
     for (var i = 0; i < 3; i++) {
       var s = now[i], fr = i === 1 ? 1 - Math.max(now[0][4], now[2][4]) : s[4], k = (tall ? 0 : 1) * (5 + 9 * fr) * (w / 1500), f = Math.min(1, Math.max(0, fr)); f = f * f * (3 - 2 * f);
-      gl.uniform4f(P.u('uB[' + i + ']'), s[0] + sx * k, s[1] - sy * k * .6, s[2], s[3]);
+      gl.uniform4f(P.u('uB[' + i + ']'), s[0] + sx * k + off, s[1] - sy * k * .6, s[2], s[3]);
       gl.uniform4f(P.u('uE[' + i + ']'), i === 1 ? 0 : f, s[5], i === 0 ? -1 : i === 2 ? 1 : .35, i === 2 ? 1 : .25);
       gl.uniform3f(P.u('uA[' + i + ']'), TILE[i][0], TILE[i][1], TILE[i][2]);
     }
@@ -213,11 +223,15 @@ window.MiaTrio = function (o) {
   var tok = 0;
   this.video = function (v) { vid = v; vt = mt = -1; var my = ++tok; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function seen(t, m) { if (dead || my !== tok) return; mt = m.mediaTime; v.requestVideoFrameCallback(seen); }); };
   this.look = function (x, y) { mx = x; my = y; };
-  this.pick = function (i) { if (i === cur) return; cur = i; if (i >= 0) { self.dress(); gl3[i] = -.6; } wake(); };
+  this.pull = function (x) { pull = x; if (x) wake(); };
+  this.pick = function (i, d) { /* d: 1 the next one comes from the right, -1 from the left */
+    if (i === cur) return; way = d || (i === 2 ? 1 : i === 0 ? -1 : cur === 2 ? -1 : 1);
+    if (tall && now) now.forEach(function (r, k) { if (r[6] === undefined || r[6] > .06) return; r[0] = k === (i < 0 ? 1 : i) ? w / 2 + way * w * .8 : i < 0 ? (k ? w * 1.35 : w * -.35) : r[0]; }); /* the unseen ones change their side */
+    cur = i; if (i >= 0) { self.dress(); gl3[i] = -.6; } wake(); };
   /* the mask: on while the pointer rests on her face */
   this.dress = function () { /* hers first, then the men's */
     if (self.busy) return self.busy; var z = '-' + (o.small ? 'm' : 'd') + '.webp';
-    function get(n, al, put) { return img('assets/' + n + z).then(function (m) { return m.decode ? m.decode().then(function () { return m; }, function () { return m; }) : m; }).then(function (m) { if (dead) throw new Error('lost'); put(al ? mip(m) : tex(m)); wake(); }); }
+    function get(n, al, put) { return img('assets/' + n + (al ? z : '-d.webp')).then(function (m) { return m.decode ? m.decode().then(function () { return m; }, function () { return m; }) : m; }).then(function (m) { if (dead) throw new Error('lost'); put(al ? mip(m) : tex(m)); wake(); }); }
     return self.busy = get('zayka', true, function (t) { worn[1] = t; }).then(function () { return Promise.all([get('misto', false, function (t) { spots[0] = t; }), get('cherep', true, function (t) { worn[0] = t; gl3[0] = -.3; })]); }).then(function () { return Promise.all([get('moto', false, function (t) { spots[1] = t; }), get('sholom', true, function (t) { worn[2] = t; gl3[2] = -.3; })]); }).catch(function () { self.busy = null; });
   };
   this.wear = function (v) { v = !!v; if (v === wear) return; wear = v; if (v) { self.dress(); gl3[1] = -.55; } wake(); };

@@ -147,8 +147,8 @@ function Book(o) {
   try { build(); } catch (e) { this.ok = false; if (window.console) console.warn(e.message); return; }
   var aniso = gl.getExtension('EXT_texture_filter_anisotropic');
   function pow2(n) { return (n & (n - 1)) === 0; }
-  function upload(src, grey) { /* resample to power-of-two so mipmaps work and the print never shimmers */
-    var w = src.width, h = src.height, c = src, tw = w > 700 ? 1024 : w > 300 ? 512 : 256, th = h > (small && w > 300 ? 1600 : 1200) ? 2048 : h > 500 ? 1024 : 256; /* a phone never shows a page taller than a thousand dots */
+  function upload(src, grey, fine) { /* resample to power-of-two so mipmaps work and the print never shimmers */
+    var w = src.width, h = src.height, c = src, tw = w > 700 ? 1024 : w > 300 ? 512 : 256, th = h > (small && w > 300 && !fine ? 1600 : 1200) ? 2048 : h > 500 ? 1024 : 256; /* a phone never shows a page taller than a thousand dots */
     if (!pow2(w) || !pow2(h)) { c = document.createElement('canvas'); c.width = tw; c.height = th; c.getContext('2d').drawImage(src, 0, 0, tw, th); }
     var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
@@ -163,7 +163,7 @@ function Book(o) {
   var img = window.MiaKit.img;
 
   /* ---------- state ---------- */
-  var st = { yaw: -2.5, pitch: .05, vy: 0, vp: 0, focus: 0, focusTo: 0, open: 0, openTo: 0, pg: 0, side: 1, sideS: 1, show: 0, ready: false, drag: false, look: [0, 0], lookS: [0, 0], idle: 1, mx: 0 };
+  var st = { yaw: -2.5, pitch: .05, vy: 0, vp: 0, focus: 0, focusTo: 0, open: 0, openTo: 0, pg: 0, side: 1, sideS: 1, show: 0, zm: 0, zmTo: 0, pan: 0, ready: false, drag: false, look: [0, 0], lookS: [0, 0], idle: 1, mx: 0 };
   var flips = []; for (i = 0; i < LEAVES; i++) flips.push({ p: 0, to: 0 });
   this.state = st;
   var dpr = 1, cw = 0, ch = 0, running = true, visible = true, last = 0, time = 0, slow = 0, frames = 0;
@@ -214,7 +214,7 @@ function Book(o) {
     var dt = Math.min((now - last) / 1000 || 0, .05); last = now;
     if (!reduce) { time += dt; }
     try { step(dt); if (!rest()) draw(dt); bad = 0; } catch (e) { if (window.console) console.warn(e.message); if (++bad > 20) { die(); return; } }
-    var busy = st.drag || Math.abs(st.focus - st.focusTo) > .001 || Math.abs(st.open - st.openTo) > .001 || Math.abs(st.vy) > .01 || Math.abs(st.sideS - st.side) > .002 || flips.some(function (f) { return f.p !== f.to; });
+    var busy = st.drag || Math.abs(st.focus - st.focusTo) > .001 || Math.abs(st.open - st.openTo) > .001 || Math.abs(st.vy) > .01 || st.zm !== st.zmTo || Math.abs(st.sideS - st.side) > .002 || flips.some(function (f) { return f.p !== f.to; });
     if (!reduce || busy) raf = requestAnimationFrame(frame); else looping = false;
   }
   var looping = false, raf = 0, bad = 0, dead = false; /* one loop only, and a single failed frame never stops it */
@@ -227,6 +227,7 @@ function Book(o) {
     st.focus = clamp(st.focus + Math.sign(st.focusTo - st.focus) * dt * 1.05 * fs, Math.min(st.focus, st.focusTo), Math.max(st.focus, st.focusTo));
     if (st.focusTo === 1 ? st.focus > .3 : true) st.open = clamp(st.open + Math.sign(st.openTo - st.open) * dt * .78 * fs, Math.min(st.open, st.openTo), Math.max(st.open, st.openTo));
     flips.forEach(function (f) { if (f.p !== f.to) { f.p += Math.sign(f.to - f.p) * dt * 1.05 * fs; if (Math.abs(f.p - f.to) < dt * 1.1 * fs) f.p = f.to; } });
+    if (st.zm !== st.zmTo) st.zm = reduce ? st.zmTo : clamp(st.zm + Math.sign(st.zmTo - st.zm) * dt * 2.6, 0, 1); if (st.zm < .02) st.sideS = st.side;
     st.sideS = approach(st.sideS, st.side, reduce ? 20 : 4.5, dt);
     st.lookS[0] = approach(st.lookS[0], st.look[0], 3, dt); st.lookS[1] = approach(st.lookS[1], st.look[1], 3, dt);
     if (!st.drag && st.ready) {
@@ -247,7 +248,7 @@ function Book(o) {
   var still = '';
   function rest() {
     if (st.focus < 1 || st.open < 1 || !st.ready || st.show < 1) return still = '', false;
-    var k = [st.lookS[0].toFixed(3), st.lookS[1].toFixed(3), st.sideS.toFixed(3), st.pg, Object.keys(tex).length, flips.map(function (f) { return f.p.toFixed(4); })].join(); if (k === still) return true; still = k; return false;
+    var k = [st.lookS[0].toFixed(3), st.lookS[1].toFixed(3), st.sideS.toFixed(3), st.zm.toFixed(3), st.pan, st.pg, Object.keys(tex).length, flips.map(function (f) { return f.p.toFixed(4); })].join(); if (k === still) return true; still = k; return false;
   }
   function draw(dt) {
     gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -255,15 +256,15 @@ function Book(o) {
     var D = 1500, n = D * .25, f = D * 2.6;
     var PM = new Float32Array([2 * D / cw, 0, 0, 0, 0, 2 * D / ch, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]);
     if (st.ready) {
-      var c = cv.getBoundingClientRect(), r = slot.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, one = vw / vh < .95;
+      var c = cv.getBoundingClientRect(), r = slot.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, A = window.MiaKit.spread(), E = window.MiaKit.leaf(st.side), zo = ease(st.zm);
       var F = ease(st.focus), O = ease(st.open);
-      var s0 = Math.min(r.height / (H * 1.1), r.width / (W * 1.2)), s1 = one ? Math.min(vw * .9 / W, vh * .74 / H) : Math.min(vw * .84 / (W * 2), vh * .8 / H);
-      var S = lerp(s0, s1, F), yb = one ? .47 : .485;
-      var px = lerp(r.left + r.width / 2, vw / 2, F) - c.left, pyy = lerp(r.top + r.height / 2, vh * yb, F) - c.top;
+      var s0 = Math.min(r.height / (H * 1.1), r.width / (W * 1.2)), s1 = lerp(A.s, E.s, zo);
+      var S = lerp(s0, s1, F), yb = lerp(A.y, E.y + clamp(st.pan, -E.over, E.over), zo);
+      var px = lerp(r.left + r.width / 2, vw / 2, F) - c.left, pyy = lerp(r.top + r.height / 2, yb, F) - c.top;
       if (!reduce) pyy += Math.sin(time * .9) * 5 * (1 - F);
       var near2 = Math.PI * 2 * Math.round(st.yaw / (Math.PI * 2));
-      var yaw = lerp(st.yaw, near2 + st.lookS[0] * .1, F), pit = lerp(st.pitch, -.1 - st.lookS[1] * .05, F);
-      var piv = lerp(W / 2, one ? st.sideS * W / 2 : 0, O);
+      var yaw = lerp(st.yaw, near2 + st.lookS[0] * .1, F), pit = lerp(st.pitch, (-.1 - st.lookS[1] * .05) * (1 - zo * .9), F);
+      var piv = lerp(W / 2, st.sideS * 3.03 * zo, O);
       if (F < 1 && o.floor) { /* the hint lies close under the book: a tilted book rises a little and never touches it */
         var fr = o.floor.getBoundingClientRect(), sp = Math.sin(pit), cp = Math.cos(pit), low = 0;
         [-1, 1].forEach(function (a) { [-1, 1].forEach(function (b) {
@@ -311,17 +312,19 @@ function Book(o) {
       size(); seed(); st.ready = true; if (reduce) st.yaw = .5; kick();
     });
   };
-  this.pages = function (list) { /* [{key:'f0', canvas}] */ if (dead) return; still = ''; list.forEach(function (x) { tex[x.key] = upload(x.canvas); if (small) x.canvas.width = x.canvas.height = 1; }); if (reduce) kick(); };
+  this.pages = function (list) { /* [{key:'f0', canvas}] */ if (dead) return; still = ''; list.forEach(function (x) { tex[x.key] = upload(x.canvas, false, x.key[0] === 'f' && window.MiaKit.level > 0); /* the text stays sharp when a page is enlarged */ if (small) x.canvas.width = x.canvas.height = 1; }); if (reduce) kick(); };
   this.end = function () { dead = true; running = looping = st.ready = false; cancelAnimationFrame(raf); var e = gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.remove(); };
   this.hasPages = function () { return !!tex.f0; };
   this.look = function (x, y) { st.look[0] = x; st.look[1] = y; };
   this.dragStart = function () { st.drag = true; st.vy = 0; kick(); };
   this.drag = function (dx, dy, dt) { var k = .0095; st.yaw += dx * k; st.pitch = clamp(st.pitch + dy * .005, -.5, .6); st.vy = lerp(st.vy, clamp(dx * k / Math.max(dt, .008), -9, 9), .4); st.idle = 0; };
   this.dragEnd = function () { st.drag = false; if (reduce) st.vy = 0; };
-  this.openBook = function () { st.vy = 0; st.focusTo = 1; st.openTo = 1; st.side = 1; size(); kick(); };
-  this.closeBook = function () { st.openTo = 0; st.focusTo = 0; st.side = 1; flips.forEach(function (f) { f.to = 0; }); st.pg = 0; kick(); };
+  this.openBook = function () { st.vy = 0; st.focusTo = 1; st.openTo = 1; st.side = 1; st.zmTo = 0; size(); kick(); };
+  this.closeBook = function () { st.openTo = 0; st.focusTo = 0; st.side = 1; st.zmTo = 0; flips.forEach(function (f) { f.to = 0; }); st.pg = 0; kick(); };
   this.go = function (pg) { st.pg = clamp(pg, 0, LEAVES - 1); flips.forEach(function (f, n) { f.to = n < st.pg ? 1 : 0; }); kick(); };
   this.side = function (s) { st.side = s; kick(); };
+  this.zoom = function (v) { st.zmTo = v ? 1 : 0; kick(); };
+  this.pan = function (v) { st.pan = v; kick(); };
   this.maxPage = LEAVES - 1;
   this.pause = function (p) { if (reduce || dead) return; if (p) { running = false; looping = false; cancelAnimationFrame(raf); } else if (!running) { running = true; kick(); } };
   cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); die(); });

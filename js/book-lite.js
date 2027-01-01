@@ -5,7 +5,7 @@
 var W = 6.2, H = 9.24, clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
 window.MiaBookLite = function (o) {
   var d = document, slot = o.slot, box = d.createElement('div'), core = d.createElement('div'), read = d.createElement('div'), L = d.createElement('div'), R = d.createElement('div'), C1 = d.createElement('canvas'), C0 = d.createElement('canvas'), ink = d.createElement('div'), links = window.MiaChains && new window.MiaChains(null, null, W, H, 1.37, .11, true), em = 0, pages = {}, raf = 0, run = false, last = 0, t = 0;
-  var st = this.state = { yaw: -1.6, pitch: -.05, vy: 0, drag: false, look: [0, 0], lk: [0, 0], idle: 1, open: false, pg: 0, side: 1, ready: false, lite: true };
+  var st = this.state = { yaw: -1.6, pitch: -.05, vy: 0, drag: false, look: [0, 0], lk: [0, 0], idle: 1, open: false, pg: 0, side: 1, ready: false, lite: true, zm: false, pan: 0 };
   this.ok = true; this.maxPage = 3; var img = window.MiaKit.img, dead = false;
   box.className = 'lb'; box.setAttribute('aria-hidden', 'true'); box.appendChild(C0); box.appendChild(core); box.appendChild(C1); ink.className = 'ink'; box.appendChild(ink); read.className = 'lb-read'; read.setAttribute('aria-hidden', 'true'); L.className = 'l'; R.className = 'r'; read.appendChild(L); read.appendChild(R);
   /* the heavy chains are drawn on two plain canvases: one behind the book, one before it. The lettering of the cover lies over them */
@@ -29,8 +29,11 @@ window.MiaBookLite = function (o) {
   function face(c, m) { var i = d.createElement('i'); i.className = c; if (m) i.appendChild(m); core.appendChild(i); }
   function size() {
     var r = slot.getBoundingClientRect(); if (r.width) { em = Math.min(r.height / (H * 1.1), r.width / (W * 1.2)); box.style.fontSize = em + 'px'; T.w = r.width; T.h = r.height; T.k = window.MiaKit.dpr(2); [C0, C1].forEach(function (c) { c.width = Math.round(T.w * T.k); c.height = Math.round(T.h * T.k); }); }
-    var one = innerWidth / innerHeight < .95, s = one ? Math.min(innerWidth * .9 / W, innerHeight * .74 / H) : Math.min(innerWidth * .84 / (W * 2), innerHeight * .8 / H);
-    read.style.fontSize = s + 'px'; read.style.top = (one ? 47 : 48.5) + '%'; read.classList.toggle('one', one); read.classList.toggle('left', st.side < 0);
+    lay();
+  }
+  function lay() { /* the whole spread or one page for reading */
+    var A = st.zm ? window.MiaKit.leaf(st.side) : window.MiaKit.spread();
+    read.style.fontSize = A.s + 'px'; read.style.top = A.y + (st.zm ? clamp(st.pan, -A.over, A.over) : 0) + 'px'; read.classList.toggle('one', st.zm); read.classList.toggle('left', st.side < 0);
   }
   function draw() { ink.style.transform = core.style.transform = 'translateY(' + (o.reduce ? 0 : Math.sin(t * .9) * 5) + 'px) rotateX(' + st.pitch + 'rad) rotateY(' + st.yaw + 'rad)'; steel(); }
   function frame(now) {
@@ -54,10 +57,12 @@ window.MiaBookLite = function (o) {
   this.dragStart = function () { st.drag = true; st.vy = 0; };
   this.drag = function (dx, dy, dt) { var k = .0095; st.yaw += dx * k; st.pitch = clamp(st.pitch - dy * .005, -.6, .5); st.vy += (clamp(dx * k / Math.max(dt, .008), -9, 9) - st.vy) * .4; st.idle = 0; if (o.reduce) draw(); };
   this.dragEnd = function () { st.drag = false; if (o.reduce) st.vy = 0; };
-  this.openBook = function () { st.open = true; st.pg = 0; spread(true); size(); read.classList.add('on'); box.classList.remove('on'); };
-  this.closeBook = function () { st.open = false; st.side = 1; read.classList.remove('on'); setTimeout(function () { box.classList.add('on'); }, 350); };
+  this.openBook = function () { st.open = true; st.pg = 0; st.zm = false; spread(true); size(); read.classList.add('on'); box.classList.remove('on'); };
+  this.closeBook = function () { st.open = false; st.side = 1; st.zm = false; read.classList.remove('on'); setTimeout(function () { box.classList.add('on'); }, 350); };
   this.go = function (n) { var f = n >= st.pg; st.pg = n; spread(f); };
-  this.side = function (s) { st.side = s; read.classList.toggle('left', s < 0); };
+  this.side = function (s) { st.side = s; lay(); };
+  this.zoom = function (v) { v = !!v; if (v === st.zm) return; st.zm = v; lay(); if (!o.reduce && read.animate) read.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 320 }); };
+  this.pan = function (v) { st.pan = v; lay(); };
   this.pause = function (p) { if (o.reduce || !st.ready) return; if (p || st.open) { run = false; cancelAnimationFrame(raf); } else if (!run) { run = true; last = performance.now(); raf = requestAnimationFrame(frame); } };
 };
 })();

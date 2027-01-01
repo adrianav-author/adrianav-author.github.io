@@ -140,7 +140,7 @@ window.MiaPrint = function (cv) {
   this.state = function () { return [run, gone, f.ang / RAD]; };
   this.leave = function (air) {
     if (gone) return; gone = true; var r = cv.getBoundingClientRect(), off = function () { run = false; cv.remove(); }; if (!r.width) return off();
-    f.size = r.width / 5.2; f.grow = Math.max(30, f.size * 1.9); f.way = [1900, -1500]; f.f = unit([-.86, .36, .36]); f.u = [.3, .62, .72]; air.takeoff(r.left + r.width * .5, r.top + r.height * .52, f, off); setTimeout(off, 900);
+    f.size = r.width / 5.2; f.grow = Math.max(30, f.size * 1.9); f.way = [1900, -1500]; f.sp = clamp(Math.min((innerWidth - r.left) / .785, r.bottom / .62) / 2.5, 70, 250); /* on a small screen it flies slower, or it is gone before it is seen */ f.f = unit([-.86, .36, .36]); f.u = [.3, .62, .72]; air.takeoff(r.left + r.width * .5, r.top + r.height * .52, f, off); setTimeout(off, 900);
   };
 };
 
@@ -200,7 +200,7 @@ window.MiaAir = function () {
   this.takeoff = function (X, Y, from, cb) {
     stage(function () {
       if (from.lost) return;
-      var f = make(X, Y, from.size, 250); f.air = 0; f.al = 1; f.ang = from.ang; f.old = from.ang; f.f = from.f.slice(); f.u = from.u.slice(); f.ph = Math.PI / 2; if (from.wild) { f.wild = true; f.wt = 0; f.x0 = X; f.y0 = Y; f.s0 = from.size; f.mood = from.mood; f.mood.q = [[74, 90, .05], [14, 300, .15], [78, 240, .2], [6, 520, .11], [80, 420, .13], [84, 120, 3]]; f.mood.left = 0; } f.run = 1.3; f.hz = 6.4; f.vx = 30; f.vy = -70; f.tx = X + (from.way ? from.way[0] : -3000); f.ty = Y + (from.way ? from.way[1] : -1150); f.grow = from.grow || from.size * 1.25; f.skin = from.skin; L.push(f); go(); requestAnimationFrame(function () { requestAnimationFrame(cb); });
+      var f = make(X, Y, from.size, from.sp || 250); f.air = 0; f.al = 1; f.ang = from.ang; f.old = from.ang; f.f = from.f.slice(); f.u = from.u.slice(); f.ph = Math.PI / 2; if (from.wild) { f.wild = true; f.wt = 0; f.x0 = X; f.y0 = Y; f.s0 = from.size; f.mood = from.mood; f.mood.q = [[74, 90, .05], [14, 300, .15], [78, 240, .2], [6, 520, .11], [80, 420, .13], [84, 120, 3]]; f.mood.left = 0; } f.run = 1.3; f.hz = 6.4; f.vx = 30; f.vy = -70; f.tx = X + (from.way ? from.way[0] : -3000); f.ty = Y + (from.way ? from.way[1] : -1150); f.grow = from.grow || from.size * 1.25; f.skin = from.skin; L.push(f); go(); requestAnimationFrame(function () { requestAnimationFrame(cb); });
     }, from.skin);
   };
   /* to the resting pointer */
