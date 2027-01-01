@@ -74,6 +74,13 @@ var FS = [
 'col+=vec3(.55,.03,.04)*pow(1.-max(dot(N,V),0.),4.)*.22;',
 'col*=uDim;col=col/(1.+col*.28);col=pow(col,vec3(1./2.2));gl_FragColor=vec4(col,1.)*uAlpha;}'].join('\n');
 
+/* the winter snow on the upper edge (js/winter.js gives its shape): a real part of the book, so it turns with it and hides behind it */
+var SV = 'attribute vec3 aP,aN;uniform mat4 uM,uP;uniform vec2 uOff;varying vec3 vN,vL,vP;void main(){vec4 w=uM*vec4(aP,1.);vP=w.xyz;vL=aP;vN=mat3(uM[0].xyz,uM[1].xyz,uM[2].xyz)*aN;gl_Position=uP*w;gl_Position.xy+=uOff*gl_Position.w;}';
+var SF = ['precision highp float;varying vec3 vN,vL,vP;uniform float uA,uDim;',
+'float h(vec3 p){p=fract(p*vec3(.1031,.11369,.13787));p+=dot(p,p.yzx+19.19);return fract((p.x+p.y)*p.z);}',
+'void main(){vec3 N=normalize(vN),L=normalize(vec3(-.45,.62,.72));float g=h(floor(vL*34.)),k=smoothstep(-.5,.8,dot(N,L)+(g-.5)*.3);',
+'vec3 c=mix(vec3(.37,.43,.57),vec3(.95,.965,1.),k);c+=.16*step(.965,g)*k;c*=mix(.72,1.,smoothstep(%Y%-.16,%Y%+.05,vL.y));gl_FragColor=vec4(c*uDim,1.)*uA;}'].join('\n').replace(/%Y%/g, (H / 2).toFixed(2));
+
 function Book(o) {
   var cv = o.canvas, slot = o.slot, reduce = o.reduce, small = o.small, self = this;
   var gl = cv.getContext('webgl', HOW);
@@ -134,9 +141,9 @@ function Book(o) {
     quad(leaf, [x0, -py, 0], [x1, -py, 0], [x1, py, 0], [x0, py, 0], [0, 0, 1], [[i / SEG, 0], [(i + 1) / SEG, 0], [(i + 1) / SEG, 1], [i / SEG, 1]], 6);
   }
 
-  var P, Q, chains, white, buf = {}, tex = {};
+  var SP, sb, si, sn = 0, sk = 0, P, Q, chains, white, buf = {}, tex = {};
   function build() {
-    P = prog(VS, FS); Q = new MiaPetals(gl); chains = new MiaChains(gl, prog, W, H, T, B, small); self.chains = chains;
+    P = prog(VS, FS); Q = new MiaPetals(gl); chains = new MiaChains(gl, prog, W, H, T, B, small); self.chains = chains; SP = prog(SV, SF); sb = gl.createBuffer(); si = gl.createBuffer();
     [['body', body], ['cover', cover], ['leaf', leaf]].forEach(function (m) {
       buf[m[0]] = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf[m[0]]);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m[1].v), gl.STATIC_DRAW);
@@ -226,6 +233,7 @@ function Book(o) {
     var fs = reduce ? 4 : 1;
     st.focus = clamp(st.focus + Math.sign(st.focusTo - st.focus) * dt * 1.05 * fs, Math.min(st.focus, st.focusTo), Math.max(st.focus, st.focusTo));
     if (st.focusTo === 1 ? st.focus > .3 : true) st.open = clamp(st.open + Math.sign(st.openTo - st.open) * dt * .78 * fs, Math.min(st.open, st.openTo), Math.max(st.open, st.openTo));
+    sk = sn && st.show === 1 && !st.focus && !st.focusTo ? Math.min(1, sk + dt / 1.2) : Math.max(0, sk - dt / .26); /* it melts before the book opens */
     flips.forEach(function (f) { if (f.p !== f.to) { f.p += Math.sign(f.to - f.p) * dt * 1.05 * fs; if (Math.abs(f.p - f.to) < dt * 1.1 * fs) f.p = f.to; } });
     if (st.zm !== st.zmTo) st.zm = reduce ? st.zmTo : clamp(st.zm + Math.sign(st.zmTo - st.zm) * dt * 2.6, 0, 1); if (st.zm < .02) st.sideS = st.side;
     st.sideS = approach(st.sideS, st.side, reduce ? 20 : 4.5, dt);
@@ -286,6 +294,11 @@ function Book(o) {
         var zh = Z - B / 2, CM = mul(M, mul(mul(tr(0, 0, zh), ry(-O * 180 * D2R)), tr(0, 0, -zh)));
         gl.uniformMatrix4fv(u.uM, false, CM); bindMesh('cover');
         useTex(tex.front); runs(R.front); useTex(tex.end); runs(R.end); useTex(null); runs(R.edge);
+        if (sk && sn) {
+          gl.useProgram(SP.p); var su = SP.u; gl.uniformMatrix4fv(su.uP, false, PM); gl.uniformMatrix4fv(su.uM, false, M); gl.uniform2f(su.uOff, px / cw * 2 - 1, 1 - pyy / ch * 2); gl.uniform1f(su.uA, ease(sk)); gl.uniform1f(su.uDim, ease(st.show));
+          gl.bindBuffer(gl.ARRAY_BUFFER, sb); [['aP', 0], ['aN', 12]].forEach(function (a) { var l = SP.a(a[0]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 24, a[1]); });
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, si); gl.drawElements(gl.TRIANGLES, sn, gl.UNSIGNED_SHORT, 0); gl.useProgram(P.p);
+        }
         if (tex.over) {
           var co = { PM: PM, off: [px / cw * 2 - 1, 1 - pyy / ch * 2], look: st.lookS, time: time, dim: ease(st.show) * lerp(1.05, .92, O), tex: tex.over, fade: 1 - clamp((O - .7) / .29, 0, 1) };
           [[M, false], [CM, true]].forEach(function (m) { if (!co.fade) return; co.M = m[0]; co.eye = local(m[0], [0, 0, 0], 1); var l = local(m[0], [-.45, .62, .72], 0), k = Math.hypot(l[0], l[1], l[2]); co.light = [-l[0] / k, -l[1] / k, -l[2] / k]; chains.draw(co, m[1]); });
@@ -319,6 +332,11 @@ function Book(o) {
   /* the four corners of the upper edge in the dots of the slot: the winter snow lies there (js/winter.js). None while the book is open or on its way */
   var TP = null;
   this.top = function () { if (!TP || dead || st.focus || st.focusTo) return null; var m = TP.M; return [[0, -Z], [W, -Z], [W, Z], [0, Z]].map(function (v) { var X = m[0] * v[0] + m[4] * Y + m[8] * v[1] + m[12], Q = m[1] * v[0] + m[5] * Y + m[9] * v[1] + m[13], q = m[2] * v[0] + m[6] * Y + m[10] * v[1] + m[14]; return [TP.x - X * TP.D / q, TP.y + Q * TP.D / q]; }); };
+  this.snow = function (g) { /* the shape: g.n columns of g.k points, six numbers each (place and normal). Nothing: the snow melts away */
+    if (dead) return; if (!g) { sn = 0; return; } gl.bindBuffer(gl.ARRAY_BUFFER, sb); gl.bufferData(gl.ARRAY_BUFFER, g.p, gl.DYNAMIC_DRAW);
+    if (!sn) { var q = [], a, b; for (a = 0; a < g.n - 1; a++) for (b = 0; b < g.k - 1; b++) { var s = a * g.k + b, t = s + g.k; q.push(s, t, t + 1, s, t + 1, s + 1); } gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, si); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(q), gl.STATIC_DRAW); sn = q.length; }
+    if (reduce) { sk = 1; kick(); }
+  };
   this.loose = function () { return Math.abs(st.vy) > 1.6; };
   this.look = function (x, y) { st.look[0] = x; st.look[1] = y; };
   this.dragStart = function () { st.drag = true; st.vy = 0; kick(); };

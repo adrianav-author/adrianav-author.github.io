@@ -106,15 +106,15 @@ function spot(e) { var r = hero.getBoundingClientRect(); return trio.hit(e.clien
 /* a screen for fingers: the three change places when they are swiped aside, round and round. The page itself is scrolled up and down as always */
 var hands = matchMedia('(hover: none)').matches, ring = [-1, 2, 0], sw = null, swept = 0, herT = 0, hers = false, autoT = 0, man = 0; /* hers: the mask was taken off by hand and is not put on again by itself; man: whose turn it is */
 function turn(n) { if (trio) pick(ring[(ring.indexOf(trio.current()) + n + 3) % 3], n); }
-/* left alone for four seconds, they change by themselves: Mia, Logan, Mia, Nick and round again. Any touch or scrolling starts the waiting anew */
-function auto() { clearTimeout(autoT); if (hands && !reduce) autoT = setTimeout(turns, 4000); }
+/* left alone, they change by themselves: Mia, Logan, Mia, Nick and round again. A man stays for four seconds; Mia two without the mask and five in it. Any touch or scrolling starts the waiting anew */
+function auto() { clearTimeout(autoT); if (hands && !reduce) autoT = setTimeout(turns, !trio || trio.current() >= 0 ? 4000 : trio.worn() || hers ? 5000 : 7600); }
 function turns() {
   if (trio && dressed && live() && !sw && !open && root.classList.contains('in') && hero.getBoundingClientRect().bottom > innerHeight * .45) { var c = trio.current(); if (c < 0) { c = man; man = man ? 0 : 2; pick(c, c ? 1 : -1); } else pick(-1, c ? -1 : 1); }
   auto();
 }
 ['pointerdown', 'pointerup', 'touchmove', 'scroll', 'keydown'].forEach(function (n) { addEventListener(n, auto, { passive: true }); }); auto();
 /* Mia puts the mask on by herself when she has been on the screen for two seconds */
-function her(anew) { clearTimeout(herT); if (anew) hers = false; if (!hands || reduce || hers) return; herT = setTimeout(function () { if (trio && live() && root.classList.contains('in') && trio.current() < 0 && !trio.worn() && !sw) mask(true); }, 2000); }
+function her(anew) { clearTimeout(herT); if (anew) hers = false; if (!hands || reduce || hers) return; herT = setTimeout(function () { if (trio && live() && root.classList.contains('in') && trio.current() < 0 && !trio.worn() && !sw) { mask(true); auto(); } }, 2000); }
 [].forEach.call(d.querySelectorAll('.swipe'), function (b) { b.addEventListener('click', function () { turn(+b.dataset.n); }); });
 hero.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' || !e.isPrimary || e.target.closest('a,button')) return; sw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; });
 hero.addEventListener('pointermove', function (e) { if (!sw || e.pointerId !== sw.id || !trio) return; var x = e.clientX - sw.x; if (Math.abs(x) > 8 && Math.abs(x) > Math.abs(e.clientY - sw.y)) { sw.on = true; trio.pull(x * .4); } });

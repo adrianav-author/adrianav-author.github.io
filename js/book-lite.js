@@ -20,8 +20,21 @@ window.MiaBookLite = function (o) {
   }
   function steel() {
     T.sy = Math.sin(st.yaw); T.cy = Math.cos(st.yaw); T.sp = Math.sin(st.pitch); T.cp = Math.cos(st.pitch); T.y = o.reduce ? 0 : Math.sin(t * .9) * 5;
-    if (!links || !T.w) return; [[C0, true], [C1, false]].forEach(function (c) { var x = c[0].getContext('2d'); x.setTransform(T.k, 0, 0, T.k, 0, 0); x.clearRect(0, 0, T.w, T.h); links.draw2(x, { to: to, turn: turn, seen: seen, back: c[1], dim: 1 }); });
+    if (!links || !T.w) return; [[C0, true], [C1, false]].forEach(function (c) { var x = c[0].getContext('2d'); x.setTransform(T.k, 0, 0, T.k, 0, 0); x.clearRect(0, 0, T.w, T.h); links.draw2(x, { to: to, turn: turn, seen: seen, back: c[1], dim: 1 }); if (!c[1]) cold(x); });
   }
+  /* the winter snow on the upper edge (js/winter.js gives its shape), drawn together with the chains: it turns with the book and hides behind it */
+  var ice = null;
+  function cold(x) {
+    if (!ice || st.open) return; var g = ice, n = g.n, k = g.k, p = g.p, A = [], V = [], i, j;
+    for (i = 0; i < n * k; i++) { var q = i * 6, v = [p[q], p[q + 1], p[q + 2]]; A.push(to(v)); V.push(eye(v)[2]); }
+    var F = []; for (i = 0; i < n - 1; i++) for (j = 0; j < k - 1; j++) {
+      var a = i * k + j, b = a + k, a0 = A[a], b0 = A[b], c0 = A[b + 1], d0 = A[a + 1], m = a * 6, N = [p[m + 3] + p[m + 9], p[m + 4] + p[m + 10], p[m + 5] + p[m + 11]], s = (c0[0] - a0[0]) * (d0[1] - b0[1]) - (c0[1] - a0[1]) * (d0[0] - b0[0]); if (s >= 0) continue;
+      var u = b * 6 + 6; if (!seen([(p[m] + p[u]) / 2, (p[m + 1] + p[u + 1]) / 2, (p[m + 2] + p[u + 2]) / 2], [N[0] / 2, N[1] / 2, N[2] / 2])) continue; F.push([V[a] + V[b + 1], a0, b0, c0, d0, N]);
+    }
+    F.sort(function (a, b) { return a[0] - b[0]; }); x.lineWidth = .8; x.lineJoin = 'round';
+    F.forEach(function (f) { var e = turn(f[5]), l = Math.hypot(e[0], e[1], e[2]) || 1, z = clamp(((-.43 * e[0] - .59 * e[1] + .68 * e[2]) / l + .5) / 1.3, 0, 1); z = z * z * (3 - 2 * z); x.strokeStyle = x.fillStyle = 'rgb(' + [94 + 148 * z, 110 + 136 * z, 145 + 110 * z].map(Math.round) + ')'; x.beginPath(); x.moveTo(f[1][0], f[1][1]); x.lineTo(f[2][0], f[2][1]); x.lineTo(f[3][0], f[3][1]); x.lineTo(f[4][0], f[4][1]); x.closePath(); x.fill(); x.stroke(); });
+  }
+  this.snow = function (g) { ice = g; if (o.reduce && st.ready) draw(); };
   function letters(front, over) { /* the lettering alone, cut out of the cover */
     var c = d.createElement('canvas'), w = c.width = 768, h = c.height = 1144, x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(over, 2269.5 / 4129 * over.naturalWidth, 0, 1859.1 / 4129 * over.naturalWidth, over.naturalHeight, 0, 0, w, h); /* the picture of letters holds the back, the spine and the front: only the front is needed */ var m = x.getImageData(0, 0, w, h).data; x.drawImage(front, 0, 0, w, h); var q = x.getImageData(0, 0, w, h), i;
     for (i = 0; i < m.length; i += 4) q.data[i + 3] = m[i]; x.putImageData(q, 0, 0); ink.appendChild(c);
