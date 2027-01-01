@@ -245,8 +245,8 @@ p{text-wrap:pretty}
 .end{position:relative;padding:clamp(32px,5svh,56px) var(--pad) calc(34px + env(safe-area-inset-bottom));text-align:center;overflow:hidden}
 .aid{margin:clamp(16px,2.6svh,28px) 0 clamp(4px,1svh,12px);scroll-margin-top:42svh}.aid:target .btn{animation:call 1.1s ease-in-out .35s 2}
 @keyframes call{50%{box-shadow:0 0 0 7px rgba(226,48,58,.28),0 0 54px 6px rgba(247,20,30,.75)}}
-.post{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:clamp(10px,1.8svh,20px);font-size:clamp(20px,1.7vw,25px);line-height:1.4}
-.mailto{display:inline-block;padding:12px 4px;text-decoration:none;background:linear-gradient(90deg,#ff5f66,#ff5f66) 50% calc(100% - 9px)/100% 1px no-repeat;transition:color .35s,background-size .5s var(--out)}
+.post{display:grid;grid-template-columns:48px auto 48px;justify-content:center;align-items:center;gap:4px;margin-top:clamp(10px,1.8svh,20px);font-size:clamp(20px,1.7vw,25px);line-height:1.4}
+.mailto{grid-column:2;display:inline-block;padding:12px 4px;text-decoration:none;background:linear-gradient(90deg,#ff5f66,#ff5f66) 50% calc(100% - 9px)/100% 1px no-repeat;transition:color .35s,background-size .5s var(--out)}
 @media(hover:hover){.mailto:hover{color:#ff8a8e;background-size:72% 1px}}
 .copy{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;-webkit-tap-highlight-color:transparent;transition:background-color .35s,transform .35s var(--out)}
 .copy svg{width:21px;height:21px;fill:#ffb9b4}
@@ -325,7 +325,7 @@ p{text-wrap:pretty}
 .snow{position:fixed;inset:0;width:100%;height:100%;z-index:29;pointer-events:none}.reading .snow{visibility:hidden}
 .pile{position:absolute;pointer-events:none;opacity:0;transition:opacity 1.2s,transform .9s var(--out)}.pile.on{opacity:1}.covers a{position:relative}
 @media(hover:hover){.covers li:hover .pile{transform:translateY(-10px)}}
-.end{isolation:isolate}.fire{position:absolute;left:0;width:100%;z-index:-1;pointer-events:none}
+.end{isolation:isolate;overflow:visible}.author{position:relative;z-index:1}.fire{position:absolute;left:0;width:100%;z-index:-1;pointer-events:none}
 .air{position:fixed;inset:0;width:100%;height:100%;z-index:70;pointer-events:none;display:none}
 
 .perch-b{position:absolute;left:13px;top:-5px;width:70px;height:70px;margin:-35px 0 0 -35px;pointer-events:none}
