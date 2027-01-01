@@ -38,9 +38,9 @@ a{color:inherit}
 .lang{display:flex;align-items:center;gap:7px;font:600 17px/1 var(--caps);letter-spacing:.03em;white-space:nowrap;text-shadow:0 1px 10px #000}
 .lang>b{color:var(--ember)}
 .lang>:not(b){position:relative;display:grid;place-items:center;min-height:44px;min-width:30px;font:inherit;letter-spacing:inherit;color:inherit;text-decoration:none;text-shadow:inherit;cursor:pointer}
-.lang>.on{cursor:default;color:#fff}
+.lang>.on{cursor:default;color:#ff6a72}
 .lang>:not(b)::before{content:"";position:absolute;left:0;right:0;bottom:8px;height:2px;background:var(--ember);transform:scaleX(0);transition:transform .45s var(--out)}
-.lang>.on::before{transform:none}.lang>.on[lang=uk]::before{background:linear-gradient(90deg,#2b6fd6 50%,#f4cf2b 50%)}
+.lang>.on::before{content:none}
 .lang>.soon{color:#c9b8b0}
 .lang>.soon::after{content:attr(data-soon);position:absolute;z-index:3;top:calc(100% - 5px);left:50%;padding:6px 12px 7px;border-radius:13px;background:#4a0812;box-shadow:inset 0 0 0 1px rgba(255,120,125,.55),0 8px 24px -6px #000;color:#fff;font:italic 400 16px/1 var(--disp);letter-spacing:0;text-shadow:none;opacity:0;visibility:hidden;transform:translate(-50%,-6px);transition:opacity .25s,transform .35s var(--out),visibility .25s;pointer-events:none}
 .lang>.soon.tap::after{opacity:1;visibility:visible;transform:translate(-50%,0)}
@@ -413,6 +413,7 @@ html:has(.thx){scrollbar-gutter:auto}
   .eds{margin-inline:auto;width:min(100% - 12px,352px)}.eds button{flex:1;width:auto}
   .edb{margin-top:16px}.ed .row:not(.own){display:grid;grid-template-columns:minmax(0,1fr)}.ed h4+.row{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .ed .row>.fm:not(.sl):not(.tg),.tg{min-height:48px}
+  .ed .three>:last-child{grid-column:1/-1}
   .soc{display:grid;grid-template-columns:repeat(3,minmax(0,104px));gap:28px 10px}.soc a{min-width:0}.soc i{width:66px}
   /* the photograph and the first lines are seen together */
   .author{gap:10px;padding-top:14px}.photo{width:min(72vw,34svh);min-height:0;margin-inline:auto}.photo img{height:auto}.bio h2{font-size:clamp(30px,8.2vw,48px)}.bio p{margin-top:.9em}
@@ -421,11 +422,12 @@ html:has(.thx){scrollbar-gutter:auto}
 
 @media(max-aspect-ratio:4/5) and (max-width:699px){
   .lib{padding-top:20px}.lib .tip{margin-top:6px;font-size:16.5px;line-height:1.35}
-  .covers{grid-template-columns:repeat(2,clamp(92px,calc((100svh - 306px)/2.98),41vw));justify-content:center;gap:12px clamp(16px,7vw,44px);margin-top:14px}
+  /* four large books, two and two: the names stand under them at the left */
+  .covers{grid-template-columns:repeat(2,42.4vw);justify-content:center;gap:16px 4.8vw;margin:14px calc(var(--pad)*-1) 0}.covers li{text-align:left}.covers b{display:block;width:max-content;max-width:100%;margin:10px 0 0;font-size:clamp(21px,6.2vw,34px);line-height:1.15;white-space:nowrap}.covers em{margin-top:2px;font-size:clamp(15px,4.2vw,22px)}
 }
 /* small screens: a section from the menu stands at the very top, the header steps aside (js/site.js) */
 @media(min-width:901px) and (max-width:1080px){.lib,.buy,.author,.end{scroll-margin-top:0}}
-/* the header of a phone: the name and the languages in one line, the menu in a strip under it. When the page goes down the first line folds away, the strip always stays */
+/* the header of a phone: the name and the languages in one line, the menu in a strip under it. When the page goes down both slide away, a small move up brings both back */
 @media(max-width:900px),(pointer:coarse) and (max-height:520px){
   .top{--r1:38px;--r2:40px;display:grid;grid-template:var(--r1) var(--r2)/auto auto;gap:0;padding:calc(2px + env(safe-area-inset-top)) var(--pad) 0}
   .brand{font-size:clamp(15px,4.4vw,20px);letter-spacing:.1em;padding:12px 0}.top .lang{grid-area:1/2;justify-self:end;gap:clamp(1px,.7vw,8px);font-size:clamp(12.5px,3.4vw,15px);margin-right:-6px}
@@ -433,9 +435,9 @@ html:has(.thx){scrollbar-gutter:auto}
   .menu{grid-area:2/1/3/3;margin:0 calc(var(--pad)*-1);padding:0 calc(var(--pad) - 8px);justify-content:space-between;gap:0;position:relative}
   .menu::before{content:"";position:absolute;inset:0 var(--pad) auto;height:1px;background:linear-gradient(90deg,transparent,rgba(226,20,34,.5) 20% 80%,transparent)}
   .menu a{display:grid;place-items:center;height:var(--r2);padding:0 8px;font-size:clamp(15.5px,4.3vw,19px);letter-spacing:.03em}.menu a::after{left:8px;right:8px;bottom:7px}.menu a:active{color:#ff7378}
-  .top.hid{transform:translateY(calc(var(--r1)*-1))}
+  .top{transition:opacity .6s,transform .55s var(--out),background-color .5s}.top.hid .menu{transition:transform .5s var(--out);transform:translateY(8px)}.menu{transition:transform .5s var(--out)}
   .top.solid,.top.hid{background:linear-gradient(180deg,rgba(5,2,3,.97) 86%,rgba(5,2,3,.82));box-shadow:0 1px 0 rgba(226,20,34,.22)}
-  .lib,.buy,.author,.end{scroll-margin-top:calc(42px + env(safe-area-inset-top))}
+  .lib,.buy,.author,.end{scroll-margin-top:env(safe-area-inset-top)}
 }
 @media(min-width:560px) and (max-width:900px),(pointer:coarse) and (max-height:520px){.menu{justify-content:center;gap:clamp(24px,6vw,64px)}}
 /* a tablet or a phone lying on its side: the whole photograph, not a tall strip of it */
