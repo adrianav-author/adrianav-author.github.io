@@ -104,10 +104,17 @@ function mask(v) { clearTimeout(maskT); maskT = 0; if (trio) trio.wear(v); words
 function onFace(e) { var r = hero.getBoundingClientRect(); return !!trio && trio.face(e.clientX - r.left, e.clientY - r.top) && !e.target.closest('.cta'); }
 function spot(e) { var r = hero.getBoundingClientRect(); return trio.hit(e.clientX - r.left, e.clientY - r.top); }
 /* a screen for fingers: the three change places when they are swiped aside, round and round. The page itself is scrolled up and down as always */
-var hands = matchMedia('(hover: none)').matches, ring = [-1, 2, 0], sw = null, swept = 0, herT = 0, hers = false; /* hers: the mask was taken off by hand and is not put on again by itself */
+var hands = matchMedia('(hover: none)').matches, ring = [-1, 2, 0], sw = null, swept = 0, herT = 0, hers = false, autoT = 0, man = 0; /* hers: the mask was taken off by hand and is not put on again by itself; man: whose turn it is */
 function turn(n) { if (trio) pick(ring[(ring.indexOf(trio.current()) + n + 3) % 3], n); }
-/* Mia puts the mask on by herself when she has been alone on the screen for five seconds */
-function her(anew) { clearTimeout(herT); if (anew) hers = false; if (!hands || reduce || hers) return; herT = setTimeout(function () { if (trio && live() && root.classList.contains('in') && trio.current() < 0 && !trio.worn() && !sw) mask(true); }, 5000); }
+/* left alone for four seconds, they change by themselves: Mia, Logan, Mia, Nick and round again. Any touch or scrolling starts the waiting anew */
+function auto() { clearTimeout(autoT); if (hands && !reduce) autoT = setTimeout(turns, 4000); }
+function turns() {
+  if (trio && dressed && live() && !sw && !open && root.classList.contains('in') && hero.getBoundingClientRect().bottom > innerHeight * .45) { var c = trio.current(); if (c < 0) { c = man; man = man ? 0 : 2; pick(c, c ? 1 : -1); } else pick(-1, c ? -1 : 1); }
+  auto();
+}
+['pointerdown', 'pointerup', 'touchmove', 'scroll', 'keydown'].forEach(function (n) { addEventListener(n, auto, { passive: true }); }); auto();
+/* Mia puts the mask on by herself when she has been on the screen for two seconds */
+function her(anew) { clearTimeout(herT); if (anew) hers = false; if (!hands || reduce || hers) return; herT = setTimeout(function () { if (trio && live() && root.classList.contains('in') && trio.current() < 0 && !trio.worn() && !sw) mask(true); }, 2000); }
 [].forEach.call(d.querySelectorAll('.swipe'), function (b) { b.addEventListener('click', function () { turn(+b.dataset.n); }); });
 hero.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' || !e.isPrimary || e.target.closest('a,button')) return; sw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; });
 hero.addEventListener('pointermove', function (e) { if (!sw || e.pointerId !== sw.id || !trio) return; var x = e.clientX - sw.x; if (Math.abs(x) > 8 && Math.abs(x) > Math.abs(e.clientY - sw.y)) { sw.on = true; trio.pull(x * .4); } });
@@ -192,6 +199,7 @@ function light(yaw) {
     if (open) me.paged.then(function () { if (open && book === me) { me.openBook(); show(); } }); return me.paged;
   }, function () { var i = $('flat'); i.src = i.dataset.src; i.hidden = false; $('hint').textContent = ''; btn.disabled = true; if (open) { open = false; reader.hidden = true; root.classList.remove('lock', 'reading'); page.inert = false; } });
 }
+window.MiaBookNow = function () { return book; }; /* for the snow on it */
 /* whatever happened, the book and the faces move while they are seen */
 setInterval(function () { if (d.hidden || !opened) return; if (book && !open && near()) book.pause(false); var r = hero.getBoundingClientRect(); if (trio && r.bottom > 20 && r.top < innerHeight) { heroOn = true; trio.pause(false); } }, 1000);
 /* the window went to another screen, or the page was made larger: the same size, but another number of dots */
@@ -430,9 +438,9 @@ function seal(s) {
   var A = zoom ? K.leaf(1) : K.spread(), flat = window.MiaBookLite && book instanceof window.MiaBookLite, x = zoom ? SEAL[0] - .5 : SEAL[0] * (flat ? 1 : 1.046);
   ig.href = s.link; ig.setAttribute('aria-label', s.linkLabel); ig.title = s.linkLabel; ig.style.left = innerWidth / 2 + A.s * 6.05 * x + 'px'; ig.style.top = A.y + (zoom ? pan : 0) + A.s * 9.19 * (SEAL[1] - .5) + 'px'; ig.style.setProperty('--r', A.s * .76 + 'px');
 }
-function enlarge(side) { zoom = side; pan = side ? K.leaf(side).over : 0; show(); } /* a page taller than the screen begins with its first line */
+function enlarge(side) { zoom = side; if (side > 0 && at === last) read = true; pan = side ? K.leaf(side).over : 0; show(); } /* a page taller than the screen begins with its first line */
 function openBook() {
-  if (!book || open || performance.now() < busy) return; open = true; at = zoom = pan = 0; setViews();
+  if (!book || open || performance.now() < busy) return; open = true; read = false; at = zoom = pan = 0; setViews();
   cv.classList.add('fix'); root.classList.add('lock', 'reading'); page.inert = true; reader.hidden = false; book.resize(); book.pause(false);
   book.paged.then(function () { if (open && book) { book.openBook(); show(); } }, function () { if (book) { book.paged = sheets().then(book.pages); closeBook(); } });
   $('rx').focus({ preventScroll: true });
@@ -442,6 +450,8 @@ function closeBook() {
   setTimeout(function () { if (open) return; cv.classList.remove('fix'); root.classList.remove('lock'); page.inert = false; if (book) { book.resize(); book.pause(!awake()); } btn.focus({ preventScroll: true }); }, reduce ? 450 : 1500);
 }
 function back1() { if (zoom) enlarge(0); else closeBook(); }
+/* the last page is the end of the book: a tap on it closes the book, and it goes back to its place. On a small screen the first tap still enlarges the page to be read, the next one closes */
+var read = false;
 function move(n) { /* enlarged pages are turned one by one */
   if (!book || !open) return; if (zoom && zoom !== n) return enlarge(n); var t = at + n; if (t < 0 || t > last) return; at = t; if (zoom) enlarge(-n); else show();
 }
@@ -459,9 +469,9 @@ pad.addEventListener('pointerup', function (e) {
   if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
   else if (dy > 90 && !zoom) closeBook();
   else if (Math.abs(dx) + Math.abs(dy) < 12) {
-    if (zoom) enlarge(0);
-    else if (e.pointerType === 'mouse' && !tallScreen()) move(e.clientX > innerWidth * .38 ? 1 : -1);
-    else { var A = K.spread(), x = e.clientX - innerWidth / 2; if (Math.abs(x) < A.s * 6.5 && Math.abs(e.clientY - A.y) < A.s * 5) enlarge(x < 0 ? -1 : 1); }
+    if (zoom) { if (zoom > 0 && at === last) closeBook(); else enlarge(0); }
+    else if (e.pointerType === 'mouse' && !tallScreen()) { if (e.clientX <= innerWidth * .38) move(-1); else if (at === last) closeBook(); else move(1); }
+    else { var A = K.spread(), x = e.clientX - innerWidth / 2; if (Math.abs(x) < A.s * 6.5 && Math.abs(e.clientY - A.y) < A.s * 5) { if (x > 0 && at === last && read) closeBook(); else enlarge(x < 0 ? -1 : 1); } }
   }
 });
 addEventListener('keydown', function (e) { if (!open) return; if (e.key === 'Escape') back1(); if (e.key === 'ArrowRight') move(1); if (e.key === 'ArrowLeft') move(-1); });

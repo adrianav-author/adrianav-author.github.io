@@ -53,6 +53,8 @@ window.MiaBookLite = function (o) {
   this.end = function () { dead = true; run = false; cancelAnimationFrame(raf); box.classList.remove('on'); read.remove(); setTimeout(function () { box.remove(); }, 700); };
   this.pages = function (list) { list.forEach(function (x) { pages[x.key] = x.canvas; }); spread(true); };
   this.hasPages = function () { return !!pages.f0; };
+  this.top = function () { if (st.open || !st.ready || !T.w || dead) return null; return [[0, -.68], [W, -.68], [W, .68], [0, .68]].map(function (v) { var p = to([v[0], H / 2, v[1]]); return [p[0], p[1]]; }); };
+  this.loose = function () { return Math.abs(st.vy) > 1.6; };
   this.look = function (x, y) { st.look = [x, y]; };
   this.dragStart = function () { st.drag = true; st.vy = 0; };
   this.drag = function (dx, dy, dt) { var k = .0095; st.yaw += dx * k; st.pitch = clamp(st.pitch - dy * .005, -.6, .5); st.vy += (clamp(dx * k / Math.max(dt, .008), -9, 9) - st.vy) * .4; st.idle = 0; if (o.reduce) draw(); };

@@ -274,6 +274,7 @@ function Book(o) {
         if (fr.height) pyy -= Math.max(0, pyy + low - (fr.top - c.top - 8)) * (1 - F);
       }
       var M = mul(mul(mul(mul(tr(0, 0, -D), rx(pit)), ry(yaw)), sc(S)), tr(-piv, 0, 0));
+      TP = F || st.show < 1 ? null : { M: M, x: px + c.left - r.left, y: pyy + c.top - r.top, D: D };
       if (!reduce) chains.step(dt, yaw, pit);
       gl.useProgram(P.p); var u = P.u;
       gl.uniformMatrix4fv(u.uP, false, PM); gl.uniform2f(u.uOff, px / cw * 2 - 1, 1 - pyy / ch * 2);
@@ -315,6 +316,10 @@ function Book(o) {
   this.pages = function (list) { /* [{key:'f0', canvas}] */ if (dead) return; still = ''; list.forEach(function (x) { tex[x.key] = upload(x.canvas, false, x.key[0] === 'f' && window.MiaKit.level > 0); /* the text stays sharp when a page is enlarged */ if (small) x.canvas.width = x.canvas.height = 1; }); if (reduce) kick(); };
   this.end = function () { dead = true; running = looping = st.ready = false; cancelAnimationFrame(raf); var e = gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.remove(); };
   this.hasPages = function () { return !!tex.f0; };
+  /* the four corners of the upper edge in the dots of the slot: the winter snow lies there (js/winter.js). None while the book is open or on its way */
+  var TP = null;
+  this.top = function () { if (!TP || dead || st.focus || st.focusTo) return null; var m = TP.M; return [[0, -Z], [W, -Z], [W, Z], [0, Z]].map(function (v) { var X = m[0] * v[0] + m[4] * Y + m[8] * v[1] + m[12], Q = m[1] * v[0] + m[5] * Y + m[9] * v[1] + m[13], q = m[2] * v[0] + m[6] * Y + m[10] * v[1] + m[14]; return [TP.x - X * TP.D / q, TP.y + Q * TP.D / q]; }); };
+  this.loose = function () { return Math.abs(st.vy) > 1.6; };
   this.look = function (x, y) { st.look[0] = x; st.look[1] = y; };
   this.dragStart = function () { st.drag = true; st.vy = 0; kick(); };
   this.drag = function (dx, dy, dt) { var k = .0095; st.yaw += dx * k; st.pitch = clamp(st.pitch + dy * .005, -.5, .6); st.vy = lerp(st.vy, clamp(dx * k / Math.max(dt, .008), -9, 9), .4); st.idle = 0; };
