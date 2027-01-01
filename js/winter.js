@@ -9,7 +9,7 @@ var test = (/[?&]winter=([01])/.exec(location.search) || [])[1], day = LAST.spli
 function cold() { return test ? test === '1' : new Date() < new Date(+day[0], day[1] - 1, +day[2] + 1); }
 if (!cold()) return;
 
-var d = document, root = d.documentElement, K = window.MiaKit || { level: 1, few: function (n) { return n; }, watch: function () {} }, still = matchMedia('(prefers-reduced-motion: reduce)').matches, over = false;
+var d = document, root = d.documentElement, K = window.MiaKit || { level: 1, few: function (n) { return n; }, watch: function () {}, raf: function (f) { return requestAnimationFrame(f); }, rolling: function () { return false; }, hot: function () {} }, still = matchMedia('(prefers-reduced-motion: reduce)').matches, over = false;
 var TAU = Math.PI * 2, R = Math.random;
 function $(i) { return d.getElementById(i); }
 function rnd(a, b) { return a + R() * (b - a); }
@@ -17,6 +17,7 @@ function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 function mix(a, b, k) { return a + (b - a) * k; }
 function soft(v) { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }
 function dots() { return Math.min(window.devicePixelRatio || 1, K.level ? 1.5 : 1); } /* soft things need no more */
+var CPU = { willReadFrequently: true }; /* the flakes and sparks are kept in the plain memory: the video card cannot lose them */
 function layer(c) { var e = d.createElement('canvas'); e.className = c; e.setAttribute('aria-hidden', 'true'); return e; }
 function begun() { return !$('gate') || root.classList.contains('in'); } /* not behind the 18+ question */
 function busy() { return d.hidden || over || !begun() || root.classList.contains('reading'); }
@@ -24,7 +25,7 @@ function busy() { return d.hidden || over || !begun() || root.classList.contains
 /* ---------- falling snow: a few hardly seen flakes over the faces, more below, the most from the support button to the end ---------- */
 var sky = layer('snow'), x = sky.getContext('2d'), W = 0, H = 0, dpr = 1, L = [], P = [], run = false, last = 0, top = $('top'), end = $('support') || $('contacts'), heroB = -1e5, endT = 1e5, sy = 0, dot = null, wind = 0;
 if (!x) return;
-function sprite(blur) { var c = d.createElement('canvas'), q, g; c.width = c.height = 48; q = c.getContext('2d'); g = q.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(blur ? .2 : .42, 'rgba(250,251,255,' + (blur ? .7 : .9) + ')'); g.addColorStop(1, 'rgba(235,240,255,0)'); q.fillStyle = g; q.fillRect(0, 0, 48, 48); return c; }
+function sprite(blur) { var c = d.createElement('canvas'), q, g; c.width = c.height = 48; q = c.getContext('2d', CPU); g = q.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(blur ? .2 : .42, 'rgba(250,251,255,' + (blur ? .7 : .9) + ')'); g.addColorStop(1, 'rgba(235,240,255,0)'); q.fillStyle = g; q.fillRect(0, 0, 48, 48); return c; }
 var zoned = 0; /* measured now and then, in between it follows the scrolling: measuring in every frame costs more than the snow itself */
 function zones() { heroB = top ? top.getBoundingClientRect().bottom : -1e5; endT = end ? end.getBoundingClientRect().top : 1e5; }
 function seed() {
@@ -34,7 +35,7 @@ function seed() {
 }
 function fit() { W = innerWidth; H = innerHeight; dpr = dots(); sky.width = Math.round(W * dpr); sky.height = Math.round(H * dpr); seed(); zones(); }
 function tick(n) {
-  if (!run) return; requestAnimationFrame(tick); if (busy()) { last = n; return; } if (!K.level && n - last < 28 || K.level === 1 && n - last < 24 && window.scrollY === sy && !P.length) return; /* slow flakes need no more than thirty pictures a second while the page stands still */
+  if (!run) return; K.raf(tick); if (busy()) { last = n; return; } /* in the common beat: js/kit.js */
   var dt = Math.min((n - last) / 1000, .05), y = window.scrollY, dy = y - sy, i, f, o; last = n; sy = y; if (n - zoned > 400) { zoned = n; zones(); } else { heroB -= dy; endT -= dy; } wind = Math.sin(n / 7300) * 9 + Math.sin(n / 3100) * 4;
   x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
   for (i = 0; i < L.length; i++) {
@@ -57,12 +58,14 @@ function crumble(X, Y, h, push) { /* a little snow comes down from this place of
 
 /* ---------- gathered snow: a row of little columns. Every column grows, slides to its neighbours and can be brushed away ---------- */
 /* one watcher for all the snowy edges instead of one for each */
-var eyes = null, seers = []; function watch(el, f) { seers.push([el, f]); eyes = eyes || new IntersectionObserver(function (e) { seers.forEach(function (s) { for (var i = e.length - 1; i >= 0; i--) if (e[i].target === s[0]) { s[1](e[i].isIntersecting); break; } }); }, { rootMargin: '30px' }); eyes.observe(el); }
+var eyes = null, seers = []; function watch(el, f) { seers.push([el, f]); eyes = eyes || new IntersectionObserver(function (e) { seers.forEach(function (s) { for (var i = e.length - 1; i >= 0; i--) if (e[i].target === s[0]) { s[1](e[i].isIntersecting); break; } }); }, { rootMargin: '170px' }); eyes.observe(el); }
+/* edges that come into sight are painted one in a frame: four at once would stop the scrolling */
+var turn = [], turning = false; function soon(p) { if (turn.indexOf(p) < 0) turn.push(p); if (!turning) { turning = true; K.raf(one); } } function one() { var p = turn.shift(); if (p) p.grow(performance.now()); if (turn.length) K.raf(one); else turning = false; }
 var piles = [], grain = null, FULL = 50; /* seconds from a bare edge to a full one */
 function noise(n, step) { var k = Math.ceil(n / step) + 2, a = [], o = [], i; for (i = 0; i < k; i++) a.push(R()); for (i = 0; i < n; i++) { var p = i / step, j = p | 0; o.push(mix(a[j], a[j + 1], soft(p - j))); } return o; }
-function tile() { var c = d.createElement('canvas'), q = c.getContext('2d'), I, i; c.width = c.height = 96; I = q.createImageData(96, 96); for (i = 0; i < I.data.length; i += 4) { var v = R(); I.data[i] = I.data[i + 1] = v > .5 ? 255 : 120; I.data[i + 2] = v > .5 ? 255 : 150; I.data[i + 3] = Math.pow(R(), 3) * 78; } q.putImageData(I, 0, 0); return c; }
+function tile() { var c = d.createElement('canvas'), q = c.getContext('2d', CPU), I, i; c.width = c.height = 96; I = q.createImageData(96, 96); for (i = 0; i < I.data.length; i += 4) { var v = R(); I.data[i] = I.data[i + 1] = v > .5 ? 255 : 120; I.data[i + 2] = v > .5 ? 255 : 150; I.data[i + 3] = Math.pow(R(), 3) * 78; } q.putImageData(I, 0, 0); return c; }
 function Pile(host, o) { /* host: what carries the canvas, o.edge: what the snow lies on, o.kind: flat, round or book */
-  var c = layer('pile'), q = c.getContext('2d'), me = this, w = 0, eh = 0, ox = 0, oy = 0, hi = 0, N = 0, h = [], m = [], dr = [], k = 1, seen = false, hold = 0, was = 0, first = true, pad = 14; if (!q) return;
+  var c = layer('pile'), q = c.getContext('2d'), me = this, w = 0, eh = 0, ox = 0, oy = 0, hi = 0, N = 0, h = [], m = [], dr = [], k = 1, seen = false, hold = 0, was = 0, first = true, pad = 14, weave = null; if (!q) return;
   if (o.before) host.insertBefore(c, o.before); else host.appendChild(c); this.c = c; this.edge = o.edge;
   function size() {
     var e = o.edge, a = e.offsetWidth, b = e.offsetHeight; if (!a) { w = 0; return; } if (a === w && b === eh && k === dpr2()) return; var old = h, n0 = N; w = a; eh = b; k = dpr2();
@@ -89,7 +92,7 @@ function Pile(host, o) { /* host: what carries the canvas, o.edge: what the snow
   function paint() {
     q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, c.width, c.height); q.setTransform(k, 0, 0, k, 0, 0);
     strip();
-    q.globalCompositeOperation = 'source-atop'; q.fillStyle = q.createPattern(grain, 'repeat'); q.fillRect(0, 0, c.width, c.height);
+    q.globalCompositeOperation = 'source-atop'; q.fillStyle = weave = weave || q.createPattern(grain, 'repeat'); q.fillRect(0, 0, c.width, c.height);
     q.globalCompositeOperation = 'destination-over'; q.shadowColor = 'rgba(0,0,0,.6)'; q.shadowBlur = 5 * k; q.shadowOffsetY = 2.5 * k; q.setTransform(1, 0, 0, 1, 0, 0); q.drawImage(c, 0, 0); q.shadowColor = 'transparent'; q.shadowBlur = q.shadowOffsetY = 0;
   }
   this.grow = function (now) {
@@ -97,6 +100,7 @@ function Pile(host, o) { /* host: what carries the canvas, o.edge: what the snow
     if (first) { first = false; for (i = 0; i < N; i++) h[i] = m[i] * .62; c.classList.add('on'); } else { if (now < hold) return; var moved = false; for (i = 0; i < N; i++) { var v = h[i], a = h[i ? i - 1 : 0], b = h[i < N - 1 ? i + 1 : i]; v += dt / FULL * m[i] * rnd(.4, 1.6); v += ((a + b) / 2 - v) * .1; v = Math.min(v, m[i]); if (Math.abs(v - h[i]) > .0005) moved = true; h[i] = v; } if (!moved) return; }
     paint();
   };
+  this.again = function () { if (w && !first) paint(); };
   this.look = function (v) { seen = v; was = 0; if (v) me.grow(performance.now()); };
   this.brush = function (x0, x1, rad, push) { /* screen dots */
     if (!w || !N || first) return false; var r = c.getBoundingClientRect(), s = r.width / (c.width / k), a = Math.min(x0, x1) - rad, b = Math.max(x0, x1) + rad, hit = false, i;
@@ -106,7 +110,7 @@ function Pile(host, o) { /* host: what carries the canvas, o.edge: what the snow
   this.shake = function (push) { var r = c.getBoundingClientRect(); return me.brush(r.left, r.right, 60, push || 0); };
   this.box = function () { return seen && w ? o.edge.getBoundingClientRect() : null; };
   this.size = size; this.kind = o.kind; this.up = function () { return hi; };
-  if ('IntersectionObserver' in window) watch(o.edge, function (v) { me.look(v && begun()); }); else seen = true;
+  if ('IntersectionObserver' in window) watch(o.edge, function (v) { if (v && begun()) { seen = true; was = 0; soon(me); } else me.look(false); }); else seen = true;
   piles.push(this);
 }
 /* the snow on the book: no canvas of its own. The book itself draws this shape on its upper edge as a part of it, so it turns, tilts and hides together with the book and never hangs in the air */
@@ -136,7 +140,7 @@ function Drift(slot) {
   };
   this.shake = function () { return false; };
   (function f(n) {
-    if (over) return; requestAnimationFrame(f); if (d.hidden || !begun()) return; var r = slot.getBoundingClientRect(); seen = r.bottom > -30 && r.top < innerHeight + 30; if (!seen) return;
+    if (over) return; K.raf(f); if (d.hidden || !begun()) return; var r = slot.getBoundingClientRect(); seen = r.bottom > -30 && r.top < innerHeight + 30; if (!seen) return;
     var B = window.MiaBookNow && window.MiaBookNow(), i, dt = Math.min((n - last) / 1000 || 0, .05); last = n; t = B && B.top ? B.top() : null; if (B !== book) { book = B; if (!first) shape(); }
     if (!t) { if (!first && !away) away = n; else if (away && n - away > 420) { for (i = 0; i < NB; i++) h[i] = 0; hold = n + 1200; } return; } if (away) { away = 0; shape(); } /* opened: it has melted and gathers anew on the closed book */
     if (B.loose && B.loose() && !first) { var any = false, q = Math.exp(-4.5 * dt); for (i = 0; i < NB; i++) if (h[i]) { any = true; var was0 = h[i]; h[i] *= q; if (h[i] < .03) h[i] = 0; if (R() < .12) drop(i, was0 * .4, 0); } if (any) { hold = n + 3000; shape(); } } /* a strong spin shakes it off */
@@ -150,7 +154,7 @@ function lay() {
   [].forEach.call(d.querySelectorAll('.cov'), function (a) { new Pile(a, { edge: a, kind: 'flat' }); });
   [].forEach.call(d.querySelectorAll('.soc i'), function (i) { new Pile(i, { edge: i, kind: 'round' }); });
   if (s) new Drift(s);
-  setInterval(function () { if (busy()) return; var n = performance.now(); piles.forEach(function (p) { p.grow(n); }); }, still ? 4000 : 450);
+  setInterval(function () { if (busy() || K.rolling()) return; piles.forEach(soon); }, still ? 4000 : 450);
 }
 /* brushing: a mouse that passes over, a finger that moves sideways. Nothing is caught or stopped: links, buttons and scrolling work as always */
 var mx = null, t0 = null;
@@ -171,7 +175,7 @@ function Fire(box) {
   box.insertBefore(c, box.firstChild);
   function size() { /* up: how far the canvas stands above the heading, far: where the last words of the author begin in it */
     var t = box.querySelector('h2'), y = t ? t.offsetTop : 0, p = d.querySelector('.bio p:last-of-type'), b0 = box.getBoundingClientRect().top; w = box.clientWidth; h = box.clientHeight - y; k = dots(); up = 0; if (p) { far = Math.min(w * .24, h * .33, 190) * .62; up = Math.max(0, b0 + y - p.getBoundingClientRect().top + far); } y -= up; h += up; c.style.top = y + 'px'; c.style.height = h + 'px'; c.width = Math.round(w * k); c.height = Math.round(h * k); }
-  function halo(rgb) { if (glow[rgb]) return glow[rgb]; var e = d.createElement('canvas'), q = e.getContext('2d'), a; e.width = e.height = 32; a = q.createRadialGradient(16, 16, 0, 16, 16, 16); a.addColorStop(0, 'rgba(' + rgb + ',1)'); a.addColorStop(.25, 'rgba(' + rgb + ',.55)'); a.addColorStop(1, 'rgba(' + rgb + ',0)'); q.fillStyle = a; q.fillRect(0, 0, 32, 32); return glow[rgb] = e; }
+  function halo(rgb) { if (glow[rgb]) return glow[rgb]; var e = d.createElement('canvas'), q = e.getContext('2d', CPU), a; e.width = e.height = 32; a = q.createRadialGradient(16, 16, 0, 16, 16, 16); a.addColorStop(0, 'rgba(' + rgb + ',1)'); a.addColorStop(.25, 'rgba(' + rgb + ',.55)'); a.addColorStop(1, 'rgba(' + rgb + ',0)'); q.fillStyle = a; q.fillRect(0, 0, 32, 32); return glow[rgb] = e; }
   function launch() {
     var H0 = h - up, r = Math.min(w * .24, H0 * .33, 190) * rnd(.72, 1), Y = up + rnd(r + 6, Math.max(r + 8, H0 * .56)), eye = Math.max(r + 4, r * .7 - c.getBoundingClientRect().top), hi = up && ++count % 3 === 1 && eye < up - 30; if (hi) Y = rnd(eye, mix(eye, up, .55));
     var X = rnd(Math.min(.2 * w, r), w - Math.min(.2 * w, r)), p = C[R() * C.length | 0], n = K.few(R() < .5 ? 92 : 70), i, a = [], fall = R() < .35;
@@ -181,7 +185,7 @@ function Fire(box) {
   function spot(s, a, t) { var e = 1 - Math.exp(-2.5 * Math.max(t, 0)); return [s.x + a[0] * e, s.y + a[1] * e + s.fall * t * t * .5]; }
   function dotAt(rgb, X, Y, r, o) { g.globalAlpha = o; g.drawImage(halo(rgb), X - r, Y - r, r * 2, r * 2); }
   function frame(n) {
-    if (!go) return; requestAnimationFrame(frame); if (busy()) { was = n; return; } if (!K.level && n - was < 28) return; var dt = Math.min((n - was) / 1000, .05); was = n;
+    if (!go) return; K.raf(frame); if (busy()) { was = n; return; } var dt = Math.min((n - was) / 1000, .05); was = n;
     if (n > next && S.length < (w > 700 ? 4 : 3)) { launch(); next = n + rnd(900, 1900); }
     g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
     S = S.filter(function (s) {
@@ -194,7 +198,7 @@ function Fire(box) {
     });
     g.globalAlpha = 1;
   }
-  new IntersectionObserver(function (e) { var v = e[e.length - 1].isIntersecting; if (v === on) return; on = v; if (on && !go) { size(); go = true; was = performance.now(); next = was + 300; requestAnimationFrame(frame); } else if (!on) { go = false; S = []; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); } }, { threshold: .12 }).observe(box);
+  new IntersectionObserver(function (e) { var v = e[e.length - 1].isIntersecting; if (v === on) return; on = v; if (on && !go) { size(); go = true; was = performance.now(); next = was + 300; K.raf(frame); } else if (!on) { go = false; S = []; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); } }, { threshold: .12 }).observe(box);
   if (window.ResizeObserver) new ResizeObserver(function () { if (go) size(); }).observe(box);
   this.c = c; this.list = function () { return S; }; this.stop = function () { go = false; };
 }
@@ -205,8 +209,9 @@ function spring() { /* the last day is over: everything melts away */
   if (over || cold()) return; over = true; run = false; piles.forEach(function (p) { if (p.melt) p.melt(); }); [sky, fire && fire.c].concat(piles.map(function (p) { return p.c; })).forEach(function (c) { if (!c) return; c.style.transition = 'opacity 2s'; c.style.opacity = 0; setTimeout(function () { c.remove(); }, 2100); }); if (fire) fire.stop();
 }
 function start() {
-  if (!still) { dot = [sprite(false), sprite(true)]; d.body.appendChild(sky); fit(); sy = window.scrollY; run = true; last = performance.now(); requestAnimationFrame(tick); if (d.querySelector('.end .soc')) fire = new Fire($('contacts')); }
+  if (!still) { dot = [sprite(false), sprite(true)]; d.body.appendChild(sky); fit(); sy = window.scrollY; run = true; last = performance.now(); K.raf(tick); if (d.querySelector('.end .soc')) fire = new Fire($('contacts')); }
   lay(); hands(); var t = 0; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (over) return; if (!still) fit(); piles.forEach(function (p) { p.size(); }); }, 160); }); K.watch(function () { if (!still && !over) fit(); });
+  d.addEventListener('contextrestored', function () { setTimeout(function () { piles.forEach(function (p) { if (p.again) p.again(); }); }, 60); }, true); /* the video card was restarted: the gathered snow is painted anew */
   setInterval(spring, 20000); d.addEventListener('visibilitychange', spring);
 }
 (function wait() { if (!begun()) return setTimeout(wait, 200); setTimeout(start, $('gate') ? 1900 : 300); })(); /* not before the chains are gone and the buttons stand */

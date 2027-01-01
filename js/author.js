@@ -20,11 +20,11 @@ window.MiaPhoto = function (img, small) {
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(function (q) { gl.texParameteri(gl.TEXTURE_2D, q[0], q[1]); });
   try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); } catch (e) { return; }
   cv.setAttribute('aria-hidden', 'true'); img.parentNode.insertBefore(cv, img.nextSibling);
-  cv.addEventListener('webglcontextlost', function () { dead = true; cancelAnimationFrame(raf); cv.remove(); if (self.lost) self.lost(); });
+  cv.addEventListener('webglcontextlost', function () { dead = true; window.MiaKit.caf(raf); cv.remove(); if (self.lost) self.lost(); });
   function fit() { var w = img.clientWidth, h = img.clientHeight; if (!w || !h) return; var d = Math.min(window.MiaKit.dpr(1.5), 1000 / w); cv.width = Math.round(w * d); cv.height = Math.round(h * d); gl.viewport(0, 0, cv.width, cv.height); var k = img.naturalWidth / img.naturalHeight, r = w / h, sx = Math.min(1, r / k), sy = Math.min(1, k / r); gl.uniform4f(L.c, (1 - sx) / 2, (1 - sy) / 2, sx, sy); draw(); }
   function draw() { gl.uniform1f(L.t, T); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-  function frame(t) { if (!seen || dead) return; raf = requestAnimationFrame(frame); var dt = (t - last) / 1000; if (dt < .03) return; last = t; T += Math.min(dt, .1); draw(); }
-  this.show = function (v) { if (dead) return; seen = v; cancelAnimationFrame(raf); if (v) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  function frame(t) { if (!seen || dead) return; raf = window.MiaKit.raf(frame); var dt = (t - last) / 1000; if (dt < .03) return; last = t; T += Math.min(dt, .1); draw(); }
+  this.show = function (v) { if (dead) return; seen = v; window.MiaKit.caf(raf); if (v) { last = performance.now(); raf = window.MiaKit.raf(frame); } };
   this.fit = function () { if (!dead) fit(); }; fit(); cv.classList.add('on');
 };
 })();

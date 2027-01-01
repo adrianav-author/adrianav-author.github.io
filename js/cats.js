@@ -116,12 +116,12 @@ function Scene(kind) {
 /* ---------- all visible cats live in one loop ---------- */
 var live = [], on = false, last = 0, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function paint(o) { var x = o.x, z = o.cv.width / W; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, o.cv.width, o.cv.height); x.setTransform(z, 0, 0, z, 0, -11 * z); o.s.draw(x); } /* the empty top of the drawing stays outside */
-function loop(n) { if (!live.length) { on = false; return; } if (n - last < (window.MiaKit.level < 2 ? 28 : 0)) { requestAnimationFrame(loop); return; } var dt = Math.min((n - last) / 1000, .04); last = n; live.forEach(function (o) { o.s.step(dt); paint(o); }); requestAnimationFrame(loop); }
+function loop(n) { if (!live.length) { on = false; return; } if (n - last < (window.MiaKit.level < 2 ? 28 : 0)) { window.MiaKit.raf(loop); return; } var dt = Math.min((n - last) / 1000, .04); last = n; live.forEach(function (o) { o.s.step(dt); paint(o); }); window.MiaKit.raf(loop); }
 window.MiaCat = function (cv, kind) {
   var o = { cv: cv, x: cv.getContext('2d'), s: new Scene(kind) };
   function fit() { var w = cv.clientWidth, d = window.MiaKit.dpr(2), q = Math.round(w * d); if (!w || cv.width === q) return !!w; cv.width = q; cv.height = Math.round(q * H / W); return true; }
   new IntersectionObserver(function (e) {
-    var k = live.indexOf(o); if (!e[e.length - 1].isIntersecting) { if (k >= 0) live.splice(k, 1); return; } if (!fit()) return; paint(o); cv.parentNode.classList.add('live'); if (still || k >= 0) return; live.push(o); if (!on) { on = true; last = performance.now(); requestAnimationFrame(loop); }
+    var k = live.indexOf(o); if (!e[e.length - 1].isIntersecting) { if (k >= 0) live.splice(k, 1); return; } if (!fit()) return; paint(o); cv.parentNode.classList.add('live'); if (still || k >= 0) return; live.push(o); if (!on) { on = true; last = performance.now(); window.MiaKit.raf(loop); }
   }, { rootMargin: '60px' }).observe(cv);
   addEventListener('resize', function () { if (fit()) paint(o); });
   this.scene = o; this.turn = function (k) { o.s = new Scene(k); if (fit()) paint(o); };

@@ -18,8 +18,10 @@ window.MiaBookLite = function (o) {
     for (i = 0; i < 3; i++) { var q = p[i] + n[i] * .04, d = q - E[i], u = (lo[i] - E[i]) / (d || 1e-6), v = (hi[i] - E[i]) / (d || 1e-6); a = Math.max(a, Math.min(u, v)); b = Math.min(b, Math.max(u, v)); }
     return a >= b;
   }
+  /* a side that is turned away is taken out: some video cards, just after a restart, painted the block of pages right over the cover */
+  var side = {}; function sides() { var x = W / 2 - 42 * T.cp * T.sy, y = -42 * T.sp, z = 42 * T.cp * T.cy, v = { fr: z > .68, bk: z < -.68, sp: x < 0, pg: x > W, tp: y > H / 2, bt: y < -H / 2 }, k; for (k in v) if (side[k] && side[k].v !== v[k]) { side[k].v = v[k]; side[k].e.style.display = v[k] ? '' : 'none'; } }
   function steel() {
-    T.sy = Math.sin(st.yaw); T.cy = Math.cos(st.yaw); T.sp = Math.sin(st.pitch); T.cp = Math.cos(st.pitch); T.y = o.reduce ? 0 : Math.sin(t * .9) * 5;
+    T.sy = Math.sin(st.yaw); T.cy = Math.cos(st.yaw); T.sp = Math.sin(st.pitch); T.cp = Math.cos(st.pitch); T.y = o.reduce ? 0 : Math.sin(t * .9) * 5; sides();
     if (!links || !T.w) return; [[C0, true], [C1, false]].forEach(function (c) { var x = c[0].getContext('2d'); x.setTransform(T.k, 0, 0, T.k, 0, 0); x.clearRect(0, 0, T.w, T.h); links.draw2(x, { to: to, turn: turn, seen: seen, back: c[1], dim: 1 }); if (!c[1]) cold(x); });
   }
   /* the winter snow on the upper edge (js/winter.js gives its shape), drawn together with the chains: it turns with the book and hides behind it */
@@ -39,7 +41,7 @@ window.MiaBookLite = function (o) {
     var c = d.createElement('canvas'), w = c.width = 768, h = c.height = 1144, x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(over, 2269.5 / 4129 * over.naturalWidth, 0, 1859.1 / 4129 * over.naturalWidth, over.naturalHeight, 0, 0, w, h); /* the picture of letters holds the back, the spine and the front: only the front is needed */ var m = x.getImageData(0, 0, w, h).data; x.drawImage(front, 0, 0, w, h); var q = x.getImageData(0, 0, w, h), i;
     for (i = 0; i < m.length; i += 4) q.data[i + 3] = m[i]; x.putImageData(q, 0, 0); ink.appendChild(c);
   }
-  function face(c, m) { var i = d.createElement('i'); i.className = c; if (m) i.appendChild(m); core.appendChild(i); }
+  function face(c, m) { var i = d.createElement('i'); i.className = c; if (m) i.appendChild(m); core.appendChild(i); side[c] = { e: i, v: true }; }
   function size() {
     var r = slot.getBoundingClientRect(); if (r.width) { em = Math.min(r.height / (H * 1.1), r.width / (W * 1.2)); box.style.fontSize = em + 'px'; T.w = r.width; T.h = r.height; T.k = window.MiaKit.dpr(2); [C0, C1].forEach(function (c) { c.width = Math.round(T.w * T.k); c.height = Math.round(T.h * T.k); }); }
     lay();
@@ -50,20 +52,20 @@ window.MiaBookLite = function (o) {
   }
   function draw() { ink.style.transform = core.style.transform = 'translateY(' + (o.reduce ? 0 : Math.sin(t * .9) * 5) + 'px) rotateX(' + st.pitch + 'rad) rotateY(' + st.yaw + 'rad)'; steel(); }
   function frame(now) {
-    if (!run) return; var rest = st.idle === 1 && !st.vy && Math.abs(st.look[0] - st.lk[0]) + Math.abs(st.look[1] - st.lk[1]) < .01 && (!links || links.calm()); if (now - last < (st.drag ? 0 : Math.max(window.MiaKit.gap('book'), rest ? window.MiaKit.level ? 30 : 45 : 0))) { raf = requestAnimationFrame(frame); return; } var dt = clamp((now - last) / 1000, 0, .05), P = Math.PI * 2; last = now; t += dt;
+    if (!run) return; var rest = st.idle === 1 && !st.vy && Math.abs(st.look[0] - st.lk[0]) + Math.abs(st.look[1] - st.lk[1]) < .01 && (!links || links.calm()); if (now - last < (st.drag ? 0 : Math.max(window.MiaKit.gap('book'), rest ? 28 : 0))) { raf = window.MiaKit.raf(frame); return; } if (st.drag || Math.abs(st.vy) > .25) window.MiaKit.hot(); var dt = clamp((now - last) / 1000, 0, .05), P = Math.PI * 2; last = now; t += dt;
     st.lk[0] += (st.look[0] - st.lk[0]) * Math.min(1, dt * 3); st.lk[1] += (st.look[1] - st.lk[1]) * Math.min(1, dt * 3);
     if (!st.drag) {
       var base = .5 + .12 * Math.sin(t * .55) + st.lk[0] * .14;
       if (Math.abs(st.vy) > .25) { st.yaw += st.vy * dt; st.vy *= Math.exp(-1.7 * dt); st.idle = 0; } else { st.vy = 0; st.idle = Math.min(1, st.idle + dt * .55); var near = base + P * Math.round((st.yaw - base) / P); st.yaw = near + (st.yaw - near) * Math.exp(-1.9 * st.idle * dt); }
       st.pitch += (-.05 - .03 * Math.sin(t * .43 + 1) + st.lk[1] * .06 - st.pitch) * Math.min(1, dt * 2.2);
     }
-    if (links) links.step(dt, st.yaw, -st.pitch); draw(); raf = requestAnimationFrame(frame);
+    if (links) links.step(dt, st.yaw, -st.pitch); draw(); raf = window.MiaKit.raf(frame);
   }
   function put(el, c, turn) { if (!c || el.firstChild === c) return; el.textContent = ''; el.appendChild(c); if (!o.reduce && st.open && el.animate) el.animate(turn ? [{ transform: 'perspective(1800px) rotateY(' + (el === L ? 80 : -80) + 'deg)', opacity: .2 }, { transform: 'perspective(1800px) rotateY(0deg)', opacity: 1 }] : [{ opacity: .2 }, { opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.2,.7,.2,1)' }); }
   function spread(fwd) { put(L, st.pg ? pages['b' + (st.pg - 1)] : pages.end, fwd); put(R, pages['f' + st.pg], !fwd); }
-  this.load = function (a) { return Promise.all([img(a.cover), img(a.spine), img(a.back), img(a.over)]).then(function (m) { if (dead) return; letters(m[0], m[3]); m = m.map(function (i) { return i.cloneNode(); }); face('fr', m[0]); face('sp', m[1]); face('bk', m[2]); face('pg'); face('tp'); face('bt'); slot.insertBefore(box, slot.firstChild); d.body.appendChild(read); st.ready = true; if (o.reduce) st.yaw = .5; size(); draw(); requestAnimationFrame(function () { box.classList.add('on'); }); }); };
+  this.load = function (a) { return Promise.all([img(a.cover), img(a.spine), img(a.back), img(a.over)]).then(function (m) { if (dead) return; letters(m[0], m[3]); m = m.map(function (i) { return i.cloneNode(); }); face('fr', m[0]); face('sp', m[1]); face('bk', m[2]); face('pg'); face('tp'); face('bt'); slot.insertBefore(box, slot.firstChild); d.body.appendChild(read); st.ready = true; if (o.reduce) st.yaw = .5; size(); draw(); window.MiaKit.raf(function () { box.classList.add('on'); }); }); };
   this.tune = this.resize = function () { size(); if (st.ready) draw(); };
-  this.end = function () { dead = true; run = false; cancelAnimationFrame(raf); box.classList.remove('on'); read.remove(); setTimeout(function () { box.remove(); }, 700); };
+  this.end = function () { dead = true; run = false; window.MiaKit.caf(raf); box.classList.remove('on'); read.remove(); setTimeout(function () { box.remove(); }, 700); };
   this.pages = function (list) { list.forEach(function (x) { pages[x.key] = x.canvas; }); spread(true); };
   this.hasPages = function () { return !!pages.f0; };
   this.top = function () { if (st.open || !st.ready || !T.w || dead) return null; return [[0, -.68], [W, -.68], [W, .68], [0, .68]].map(function (v) { var p = to([v[0], H / 2, v[1]]); return [p[0], p[1]]; }); };
@@ -78,6 +80,6 @@ window.MiaBookLite = function (o) {
   this.side = function (s) { st.side = s; lay(); };
   this.zoom = function (v) { v = !!v; if (v === st.zm) return; st.zm = v; lay(); if (!o.reduce && read.animate) read.animate([{ opacity: .25 }, { opacity: 1 }], { duration: 320 }); };
   this.pan = function (v) { st.pan = v; lay(); };
-  this.pause = function (p) { if (o.reduce || !st.ready) return; if (p || st.open) { run = false; cancelAnimationFrame(raf); } else if (!run) { run = true; last = performance.now(); raf = requestAnimationFrame(frame); } };
+  this.pause = function (p) { if (o.reduce || !st.ready) return; if (p || st.open) { run = false; window.MiaKit.caf(raf); } else if (!run) { run = true; last = performance.now(); raf = window.MiaKit.raf(frame); } };
 };
 })();

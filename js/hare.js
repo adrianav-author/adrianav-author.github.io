@@ -177,20 +177,20 @@ window.MiaHare = function (box, o) {
     if (E[4] > .002) { drawCracks(soft(E[4])); drawTears(Math.min(1, E[4] * 2)); } if (E[0] > .002) drawRain(Math.min(1, E[0] * 1.4)); if (E[1] > .002) drawBand(E[1]);
   }
   function frame(t) {
-    raf = 0; if (!seen) return; var dt = (t - last) / 1000; if ((o.small || window.MiaKit.level < 2) && dt < .028) { raf = requestAnimationFrame(frame); return; } dt = Math.min(Math.max(dt, 0), .05); last = t; T += dt;
+    raf = 0; if (!seen) return; var dt = (t - last) / 1000; if ((o.small || window.MiaKit.level < 2) && dt < .028) { raf = window.MiaKit.raf(frame); return; } dt = Math.min(Math.max(dt, 0), .05); last = t; T += dt;
     var busy = false; for (var i = 0; i < 6; i++) { var to = i === on ? 1 : 0; if (E[i] !== to) { E[i] = to ? Math.min(1, E[i] + dt / [1.5, .8, .12, .45, 1, 1.5][i]) : Math.max(0, E[i] - dt / .42); busy = true; } }
     if (E[0] > 0) rain(dt, on === 0 ? E[0] : 0); else drops.length = 0;
     if (E[3] > 0) bleed(dt, on === 3 ? E[3] : 0); else { gore.length = 0; due = .4; }
     if (E[4] > 0) weep(dt, on === 4 ? E[4] : 0); else { tears.length = 0; soon = [.25, .9]; }
-    paint(dt); if (busy || E[0] > 0 || E[2] > 0 || E[3] > 0 || E[4] > 0) raf = requestAnimationFrame(frame);
+    paint(dt); if (busy || E[0] > 0 || E[2] > 0 || E[3] > 0 || E[4] > 0) raf = window.MiaKit.raf(frame);
   }
-  function kick() { if (!seen || !prepare() || !fit()) return; if (o.reduce) { E = E.map(function (x, i) { return i === on ? 1 : 0; }); drops.length = 0; if (on === 0) for (var i = 0; i < 260; i++) rain(.016, 1); tears.length = 0; if (on === 4) for (i = 0; i < 260; i++) weep(.016, 1); gore.length = 0; if (on === 3) for (i = 0; i < 200; i++) bleed(.016, 1); paint(0); return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  function kick() { if (!seen || !prepare() || !fit()) return; if (o.reduce) { E = E.map(function (x, i) { return i === on ? 1 : 0; }); drops.length = 0; if (on === 0) for (var i = 0; i < 260; i++) rain(.016, 1); tears.length = 0; if (on === 4) for (i = 0; i < 260; i++) weep(.016, 1); gore.length = 0; if (on === 3) for (i = 0; i < 200; i++) bleed(.016, 1); paint(0); return; } if (!raf) { last = performance.now(); raf = window.MiaKit.raf(frame); } }
   /* everything is made and painted once beforehand, so the first theme never stumbles */
   this.warm = function () { if (seen || !prepare() || !fit()) return; var was = E; for (var i = 0; i < 6; i++) { E = [0, 0, 0, 0, 0, 0]; E[i] = 1; if (i === 0) rain(.016, 1); if (i === 4) weep(.016, 1); paint(0); } E = was; drops.length = tears.length = 0; paint(0); };
   this.again = function () { if (seen && fit()) paint(0); };
   this.set = function (i) { on = i; kick(); };
   this.level = function (v) { level = v; if (E[5] || E[2] || E[3] || o.reduce) kick(); };
-  this.show = function (v) { seen = v; if (v) kick(); else { cancelAnimationFrame(raf); raf = 0; } };
+  this.show = function (v) { seen = v; if (v) kick(); else { window.MiaKit.caf(raf); raf = 0; } };
   addEventListener('resize', function () { if (seen && ready) kick(); });
 };
 })();

@@ -106,11 +106,11 @@ window.MiaSide = function (cv, still) {
   f.mood.rest = f.mood.to = 81; f.ang = f.old = 81 * RAD; f.f = [.97, .1, .22]; f.u = [-.1, .9, .42]; f.mood.left = rnd(1.5, 4);
   function fit() { w = cv.clientWidth; d = Math.min(devicePixelRatio || 1, 2); cv.width = cv.height = Math.round(w * d); f.size = w / 2.6; f.x = f.y = w / 2; was = 9; }
   function tick(n) {
-    if (!run) return; raf = requestAnimationFrame(tick); var dt = Math.min((n - last) / 1000, .04); last = n; var p = f.wings(dt); p.a = clamp(p.a, -.3, 1.56); p.h = p.a * .96 + .03; p.s = -.2; p.l = 1;
+    if (!run) return; raf = window.MiaKit.raf(tick); var dt = Math.min((n - last) / 1000, .04); last = n; var p = f.wings(dt); p.a = clamp(p.a, -.3, 1.56); p.h = p.a * .96 + .03; p.s = -.2; p.l = 1;
     if (Math.abs(p.a - was) < .0015 && Math.abs(f.va) < .02) return; was = p.a; /* nothing moves, nothing is painted */
     x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, w, w); x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 5 * d; x.shadowOffsetX = d; x.shadowOffsetY = 3 * d; f.draw(x, p, d); if (still) still.style.visibility = 'hidden';
   }
-  new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; if (!seen || gone) { run = false; return; } stage(function () { if (run || gone || !seen) return; fit(); cv.classList.add('on'); run = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }); }).observe(cv);
+  new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; if (!seen || gone) { run = false; return; } stage(function () { if (run || gone || !seen) return; fit(); cv.classList.add('on'); run = true; last = performance.now(); window.MiaKit.caf(raf); raf = window.MiaKit.raf(tick); }); }).observe(cv);
   addEventListener('resize', function () { if (run) fit(); });
   this.state = function () { return [f.ang / RAD, run, gone]; };
   /* hands the very same pose over to the sky */
@@ -133,10 +133,10 @@ window.MiaPrint = function (cv) {
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); x.imageSmoothingQuality = 'high'; x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 5 * d; x.shadowOffsetX = 1.5 * d; x.shadowOffsetY = 3 * d;
     var r = Math.sin(74 * RAD), n = clamp(Math.sin(a) / r, .12, 1.05), k = clamp(Math.sin(h) / r, .2, 1.05); wing(0, k, (1 - k) * .55); wing(1, n, (1 - n) * -.35);
   }
-  function tick(n) { if (!run) return; var dt = Math.min((n - last) / 1000, .04); last = n; var p = f.wings(dt); draw(p.a, p.h); raf = requestAnimationFrame(tick); }
+  function tick(n) { if (!run) return; var dt = Math.min((n - last) / 1000, .04); last = n; var p = f.wings(dt); draw(p.a, p.h); raf = window.MiaKit.raf(tick); }
   im.onload = function () {
     fit(); draw(74 * RAD, 74 * RAD); cv.classList.add('on'); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    new IntersectionObserver(function (e) { var v = e[e.length - 1].isIntersecting; if (!v || gone) { run = false; return; } if (run) return; fit(); run = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }).observe(cv);
+    new IntersectionObserver(function (e) { var v = e[e.length - 1].isIntersecting; if (!v || gone) { run = false; return; } if (run) return; fit(); run = true; last = performance.now(); window.MiaKit.caf(raf); raf = window.MiaKit.raf(tick); }).observe(cv);
     addEventListener('resize', function () { if (!gone) { fit(); draw(74 * RAD, 74 * RAD); } });
   }; im.src = 'assets/metelyk.webp';
   this.state = function () { return [run, gone, f.ang / RAD]; };
@@ -181,9 +181,9 @@ window.MiaAir = function () {
     L.forEach(function (f) { if (f.box) x.clearRect(f.box[0], f.box[1], f.box[2], f.box[2]); });
     L = L.filter(function (f) { if (f.hold > 0) { f.hold -= dt; return true; } f.al = Math.min(1, f.al + dt * 6); steer(f, dt); var m = f.size * 1.6, gone = !f.land && f.age > .6 && (f.x < -m || f.x > innerWidth + m || f.y < -m || f.y > innerHeight + m); if (gone || f.age > 14 && !f.land) { if (f.gone) f.gone(); return false; } return true; });
     L.forEach(function (f) { if (f.hold > 0) return; f.draw(x, f.wings(dt), d); var w = f.size * 2.6 + 6; f.box = [f.x - w / 2, f.y - w / 2, w]; });
-    if (!L.length) { run = false; cv.style.display = 'none'; return; } requestAnimationFrame(tick);
+    if (!L.length) { run = false; cv.style.display = 'none'; return; } window.MiaKit.raf(tick);
   }
-  function go() { if (run) return; fit(); cv.style.display = 'block'; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); L.forEach(function (f) { f.box = null; }); run = true; last = performance.now(); requestAnimationFrame(tick); }
+  function go() { if (run) return; fit(); cv.style.display = 'block'; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height); L.forEach(function (f) { f.box = null; }); run = true; last = performance.now(); window.MiaKit.raf(tick); }
   function make(X, Y, size, sp) { var f = new Fly(size); f.x = X; f.y = Y; f.vx = f.vy = 0; f.air = 1; f.age = 0; f.hold = 0; f.al = 0; f.sp = sp; f.p1 = rnd(0, 9); f.p2 = rnd(0, 9); f.amp = 1; return f; }
   function away(f, up) { f.land = f.sit = false; f.grow = 0; var a = up === undefined ? rnd(0, TAU) : up; f.tx = f.x + Math.cos(a) * 3000; f.ty = f.y - Math.abs(Math.sin(a)) * 3000; f.age = Math.min(f.age, .5); }
   addEventListener('resize', function () { if (run) fit(); });
@@ -202,7 +202,7 @@ window.MiaAir = function () {
   this.takeoff = function (X, Y, from, cb) {
     stage(function () {
       if (from.lost) return;
-      var f = make(X, Y, from.size, from.sp || 250); f.air = 0; f.al = 1; f.ang = from.ang; f.old = from.ang; f.f = from.f.slice(); f.u = from.u.slice(); f.ph = Math.PI / 2; if (from.wild) { f.wild = true; f.wt = 0; f.x0 = X; f.y0 = Y; f.s0 = from.size; f.mood = from.mood; f.mood.q = [[74, 90, .05], [14, 300, .15], [78, 240, .2], [6, 520, .11], [80, 420, .13], [84, 120, 3]]; f.mood.left = 0; } f.run = 1.3; f.hz = 6.4; f.vx = 30; f.vy = -70; f.tx = X + (from.way ? from.way[0] : -3000); f.ty = Y + (from.way ? from.way[1] : -1150); f.grow = from.grow || from.size * 1.25; f.skin = from.skin; L.push(f); go(); requestAnimationFrame(function () { requestAnimationFrame(cb); });
+      var f = make(X, Y, from.size, from.sp || 250); f.air = 0; f.al = 1; f.ang = from.ang; f.old = from.ang; f.f = from.f.slice(); f.u = from.u.slice(); f.ph = Math.PI / 2; if (from.wild) { f.wild = true; f.wt = 0; f.x0 = X; f.y0 = Y; f.s0 = from.size; f.mood = from.mood; f.mood.q = [[74, 90, .05], [14, 300, .15], [78, 240, .2], [6, 520, .11], [80, 420, .13], [84, 120, 3]]; f.mood.left = 0; } f.run = 1.3; f.hz = 6.4; f.vx = 30; f.vy = -70; f.tx = X + (from.way ? from.way[0] : -3000); f.ty = Y + (from.way ? from.way[1] : -1150); f.grow = from.grow || from.size * 1.25; f.skin = from.skin; L.push(f); go(); window.MiaKit.raf(function () { window.MiaKit.raf(cb); });
     }, from.skin);
   };
   /* to the resting pointer */

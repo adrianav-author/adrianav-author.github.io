@@ -20,6 +20,7 @@ var BG = ['precision highp float;uniform vec2 uR;uniform float uT,uD;uniform vec
 var UP = ['precision highp float;uniform sampler2D uS;uniform vec2 uR;uniform float uD;', NOISE, 'void main(){vec2 f=gl_FragCoord.xy/uD;vec3 c=texture2D(uS,f/uR).rgb;gl_FragColor=vec4(c*c+(h(gl_FragCoord.xy)-.5)*.011,1.);}'].join('\n');
 /* how the heads (x, y, turn) and her neck (x, y) move in every frame of the clip: Mia, her neck, Logan, Nick. What they wear moves with them */
 var POSE = { still: [-1,-2,3,-12,-26,0,0,0,0,0,0], clip: [-1,-1,3,-13,-26,0,0,0,0,1,0,-1,0,3,-14,-25,0,0,0,0,1,-1,-2,1,3,-17,-28,0,-2,0,1,2,-2,-2,3,3,-19,-37,0,-3,0,2,4,-2,-2,3,2,-19,-55,-1,-4,1,3,3,-2,-2,3,1,-15,-80,-1,-6,1,4,3,-2,-2,4,0,-11,-111,-2,-7,1,5,2,-2,-3,4,-1,-7,-139,-2,-8,1,6,1,-2,-4,3,-1,-6,-157,-1,-9,2,6,0,-3,-3,3,0,-10,-161,-1,-9,2,7,1,-3,-1,5,1,-17,-150,-1,-10,3,7,3,-3,0,6,2,-27,-129,-1,-10,4,8,5,-3,2,6,4,-36,-107,-1,-10,5,7,4,-3,3,5,6,-42,-87,-1,-9,6,7,3,-3,5,5,8,-44,-69,-1,-9,7,7,3,-3,6,5,10,-44,-51,-1,-9,7,7,3,-3,6,5,10,-41,-34,-1,-9,6,7,3,-2,6,5,10,-38,-19,-2,-10,6,7,2,-2,5,4,10,-34,-5,-2,-11,5,7,2,-1,4,3,10,-30,8,-2,-11,5,7,3,0,4,-1,9,-26,14,-2,-11,4,8,2,0,3,-7,8,-22,15,-2,-11,3,9,1,0,2,-12,7,-18,15,-3,-11,3,9,1,0,1,-15,6,-15,14,-3,-11,2,9,1,0,1,-18,6,-12,13,-3,-10,2,9,0,0,1,-19,5,-10,14,-2,-10,1,9,0,0,1,-17,5,-8,17,-2,-10,0,8,1,-1,0,-14,4,-6,19,-2,-11,0,8,2,-1,-2,-13,4,-5,20,-2,-11,-1,8,2,-1,-3,-14,3,-5,21,-3,-11,-1,8,2,-1,-2,-14,3,-5,23,-3,-11,-1,8,3,-1,-1,-15,4,-5,24,-2,-11,-1,8,3,-1,-1,-15,4,-6,26,-1,-11,-1,8,2,-1,0,-13,4,-8,30,-1,-11,0,7,2,-1,-1,-10,5,-10,34,0,-11,1,7,4,-2,0,-7,5,-12,38,0,-11,2,7,5,-2,0,-7,6,-14,41,0,-11,3,8,5,-2,1,-6,6,-17,46,0,-12,4,7,4,-2,2,-5,7,-21,51,0,-12,5,7,4,-3,2,-3,8,-26,56,0,-12,6,6,4,-3,2,-1,8,-29,61,0,-12,6,7,3,-2,0,5,9,-31,68,0,-12,7,7,3,-2,-5,13,10,-31,76,0,-11,7,7,4,-1,-9,18,10,-29,84,0,-10,7,7,7,0,-11,17,9,-26,90,0,-10,7,6,7,1,-10,13,7,-20,94,-1,-10,7,6,7,1,-8,9,6,-13,97,-2,-11,7,6,7,2,-5,6,5,-6,101,-2,-11,6,6,8,3,-4,3,4,1,103,-2,-11,5,7,7,4,-3,3,3,7,105,-1,-11,5,6,7,4,-3,5,3,10,108,-1,-10,4,6,8,4,-3,7,3,10,109,-1,-10,4,5,10,4,-2,3,3,6,107,-1,-10,3,5,10,4,-1,-5,3,2,103,-1,-10,3,5,9,4,2,-13,3,-3,99,-1,-11,2,5,9,3,5,-20,4,-6,96,-1,-10,2,4,8,3,7,-23,4,-7,94,-1,-10,1,4,7,3,8,-19,4,-8,96,-2,-9,1,3,8,2,6,-10,4,-7,99,-2,-8,1,3,10,2,3,-1,3,-4,101,-2,-6,0,3,11,2,1,4,2,1,101,-3,-5,0,3,11,2,-1,7,1,6,99,-3,-4,1,3,10,2,-2,4,0,12,94,-3,-3,1,3,10,2,-4,-1,-1,17,88,-2,-2,2,3,11,2,-5,-4,-2,21,84,-2,-2,3,3,10,2,-5,-5,-3,24,81,-1,-3,3,4,10,2,-5,-4,-3,25,80,-1,-3,3,3,11,2,-5,-3,-4,25,77,-1,-3,4,3,12,2,-5,-4,-4,24,71,-2,-3,4,3,12,2,-5,-7,-4,24,63,-2,-3,5,3,11,2,-5,-8,-5,24,58,-2,-3,6,3,11,2,-6,-9,-6,26,53,-2,-3,6,3,10,2,-7,-9,-7,28,49,-2,-2,7,3,10,2,-7,-8,-7,29,46,-2,-2,8,3,10,2,-8,-5,-7,31,45,-2,-1,8,3,12,2,-9,-3,-7,31,44,-2,0,8,3,12,3,-9,-2,-7,30,41,-2,1,8,4,12,3,-8,-4,-6,27,38,-2,1,8,4,11,3,-6,-6,-5,21,34,-3,1,8,4,12,2,-3,-9,-3,16,28,-3,1,7,4,12,2,-1,-11,-2,10,21,-3,0,7,4,9,1,0,-11,-2,6,14,-4,1,6,3,8,0,0,-7,-2,2,8,-4,1,6,3,9,-1,0,-4,-1,-1,1,-4,2,5,4,11,-2,1,-3,-1,-5,-8,-4,3,4,4,10,-2,2,-4,-1,-8,-18,-4,3,4,4,8,-3,3,-4,-1,-9,-26,-4,3,4,4,8,-3,3,-2,-2,-7,-33,-3,2,4,4,9,-3,2,-2,-2,-4,-42,-3,2,5,5,9,-3,0,-2,-3,1,-51,-2,2,5,5,8,-3,-3,-1,-5,8,-60,-3,2,6,5,7,-4,-5,2,-6,16,-67,-3,3,6,5,8,-4,-6,2,-8,24,-74,-3,4,7,6,8,-4,-7,1,-8,30,-79,-3,4,7,6,8,-4,-7,1,-9,33,-81,-3,4,7,5,7,-4,-7,1,-10,35,-82,-4,4,7,5,6,-4,-6,1,-10,35,-84,-4,4,7,4,3,-4,-5,1,-9,33,-84,-4,4,7,4,2,-4,-3,3,-8,29,-82,-4,5,6,4,3,-3,-2,5,-7,22,-78,-4,6,6,4,3,-2,-1,5,-6,16,-74,-4,6,5,4,1,-2,1,3,-5,11,-70,-4,6,5,4,-2,-1,2,2,-4,6,-65,-5,6,4,4,-2,0,3,2,-3,3,-61,-5,6,4,4,-1,1,3,3,-3,2,-59,-5,6,4,4,-1,2,2,3,-4,3,-59,-5,6,4,4,0,2,1,5,-4,4,-60,-4,7,5,4,2,3,-1,6,-4,5,-60,-4,7,5,4,4,3,-2,6,-5,6,-61,-4,8,5,4,4,3,-2,6,-5,6,-63,-5,8,5,4,3,3,-2,6,-5,6,-66,-5,8,5,4,1,3,0,6,-5,5,-67,-5,8,5,4,-1,3,1,6,-5,3,-66,-4,8,6,3,-2,3,1,8,-4,2,-63,-4,7,6,3,-1,2,1,9,-4,1,-59,-4,7,7,3,0,2,0,8,-4,2,-56,-3,7,7,3,1,2,-1,7,-5,6,-55,-3,7,7,3,-1,2,-3,7,-6,11,-54,-4,8,7,3,-2,2,-5,6,-7,18,-52,-5,9,7,3,-3,2,-7,6,-8,25,-53,-5,10,7,3,-4,2,-8,4,-9,31,-54,-5,11,6,2,-5,1,-8,4,-10,34,-53,-6,11,6,2,-4,1,-8,5,-9,34,-49,-6,12,5,3,-1,1,-7,7,-8,31,-45,-5,13,5,3,0,1,-5,8,-7,26,-43,-5,14,5,3,0,1,-3,7,-5,20,-40,-6,15,5,3,-2,1,0,7,-4,13,-35,-6,15,5,2,-1,1,3,6,-2,6,-30,-6,15,5,2,0,2,5,5,0,0,-26,-5,15,6,2,0,2,6,4,1,-4,-23,-5,15,6,2,-1,3,6,5,1,-6,-18,-5,15,7,2,-1,3,5,6,1,-6,-14,-4,15,7,2,0,3,3,6,0,-5,-13,-4,15,7,2,1,3,1,5,-1,-2,-13,-4,15,7,1,2,3,-1,4,-2,3,-13,-5,15,7,2,4,3,-2,5,-4,8,-13,-5,14,7,2,4,3,-4,5,-5,12,-15,-5,13,6,1,3,3,-4,5,-6,16,-17,-5,13,5,0,2,3,-4,7,-6,19,-17,-5,12,4,-1,3,3,-4,8,-6,21,-17,-5,12,3,-1,5,2,-6,9,-4,22,-17,-6,12,3,-1,6,2,-7,8,-3,20,-17,-6,13,4,-2,5,3,-4,6,-2,17,-16,-6,12,4,-2,4,3,-1,4,-2,13,-15,-5,12,5,-2,5,3,0,3,-1,8,-16,-4,11,6,-2,5,3,1,2,0,3,-18,-5,11,6,-2,6,3,0,4,1,-2,-18,-5,11,7,-2,6,3,-1,7,2,-7,-17,-5,11,7,-1,6,3,-5,9,3,-13,-17,-6,11,7,-1,4,2,-9,10,5,-19,-15,-6,11,7,-1,3,2,-11,11,6,-24,-13,-6,10,6,-1,3,2,-9,10,7,-27,-11,-6,9,5,-1,2,2,-4,7,7,-29,-10,-5,7,4,0,1,2,1,5,7,-29,-11,-4,6,3,0,3,1,3,5,7,-29,-11,-3,5,2,0,4,1,3,6,7,-27,-13,-2,5,2,0,5,1,2,4,6,-24,-15,-1,4,1,0,4,1,2,2,5,-21,-19,-1,4,1,0,4,1,1,1,4,-17,-23,-1,3,1,0,3,1,0,-1,3,-14,-25,-1,1,0,0,2,0] };
+/* W0, W1, W2: what Logan, Mia and Nick wear and the places behind the men. Most of the time nobody wears anything: then the short program without all of it does the work */
 var FS = ['precision highp float;uniform sampler2D uV,uK,uO,uS,uH,uC,uG;uniform vec2 uM[3],uN;uniform vec3 uF[3],uP;uniform vec4 uQ[2];uniform vec2 uR;uniform float uD,uT,uW;uniform vec4 uB[3],uE[3];uniform vec3 uA[3];', NOISE,
 /* uB: eye x, eye y, head height, light. uE: front, blur, rim side, warmth. uA: eye x, eye y, head height inside the 600x860 tile */
 'float msk(float i,vec2 t){if(t.x<.003||t.x>.997||t.y<.0015||t.y>.998)return 0.;return texture2D(uK,vec2((i+t.x)/3.,t.y)).r*smoothstep(0.,.035,t.x)*smoothstep(1.,.965,t.x)*smoothstep(1.,.8,t.y);}',
@@ -43,8 +44,9 @@ var FS = ['precision highp float;uniform sampler2D uV,uK,uO,uS,uH,uC,uG;uniform 
 'vec4 ov(vec4 d,vec4 s,float k){return s*k+d*(1.-s.a*k);}',
 'void main(){vec2 f=gl_FragCoord.xy/uD;f.y=uR.y-f.y;',
 'vec4 L=per(0.,f,uB[0],uE[0],uA[0])*uP.x,M=per(1.,f,uB[1],uE[1],uA[1])*uP.y,N=per(2.,f,uB[2],uE[2],uA[2])*uP.z;',
-'L=ov(L,wear(uS,vec4(40.,0.,540.,800.),uM[0],uF[0],vec2(0.),0.,f,uB[0],uE[0],uA[0]),1.);vec2 hq=uA[2].xy+(f-uB[2].xy)/uB[2].z*uA[2].z;N*=1.-smoothstep(.45,.85,uM[2].x)*smoothstep(.9,1.,length((hq-vec2(313.,400.))/vec2(215.,290.)))*smoothstep(583.,517.,hq.y);N=ov(N,wear(uH,vec4(50.,60.,530.,750.),uM[2],uF[2],vec2(0.),0.,f,uB[2],uE[2],uA[2]),1.);',
-'vec4 c=place(uC,uQ[0],uM[0].x,f,vec4(.05,.4,.1,.16));if(uW>.5)c=ov(c,vec4(.0004,.0001,.0002,.97)*uM[2].x*smoothstep(uQ[1].y*.1,uQ[1].y+uQ[1].w*.15,f.y),1.);c=ov(c,place(uG,uQ[1],uM[2].x,f,vec4(.22,.1,.22,.16)),1.);if(uW>.5){vec2 s=(f-uB[0].xy-vec2(0.,uB[0].z*.5))/(uB[0].z*vec2(.56,.34));c.rgb*=1.-.9*uM[0].x*exp(-dot(s,s));}c=ov(c,L,1.);c=ov(c,N,1.);c=ov(c,M,1.);c=ov(c,wear(uO,vec4(66.667,-283.333,483.333,1033.333),uM[1],uF[1],uN,1.,f,uB[1],uE[1],uA[1]),1.);c=ov(c,L,uE[0].x);c=ov(c,N,uE[2].x);if(uW>.5){c=ov(c,fore(uC,uQ[0],uM[0].x,f,vec4(.07,.07,.01,.07),vec2(.575,.625)),1.);c=ov(c,fore(uG,uQ[1],uM[2].x,f,vec4(.1,.1,.01,.05),vec2(.03,.2)),1.);}gl_FragColor=c;}'].join('\n');
+'\n#ifdef W0\nL=ov(L,wear(uS,vec4(40.,0.,540.,800.),uM[0],uF[0],vec2(0.),0.,f,uB[0],uE[0],uA[0]),1.);\n#endif\n#ifdef W2\nvec2 hq=uA[2].xy+(f-uB[2].xy)/uB[2].z*uA[2].z;N*=1.-smoothstep(.45,.85,uM[2].x)*smoothstep(.9,1.,length((hq-vec2(313.,400.))/vec2(215.,290.)))*smoothstep(583.,517.,hq.y);N=ov(N,wear(uH,vec4(50.,60.,530.,750.),uM[2],uF[2],vec2(0.),0.,f,uB[2],uE[2],uA[2]),1.);\n#endif\n',
+'vec4 c=vec4(0.);\n#ifdef W0\nc=place(uC,uQ[0],uM[0].x,f,vec4(.05,.4,.1,.16));\n#endif\n#ifdef W2\nif(uW>.5)c=ov(c,vec4(.0004,.0001,.0002,.97)*uM[2].x*smoothstep(uQ[1].y*.1,uQ[1].y+uQ[1].w*.15,f.y),1.);c=ov(c,place(uG,uQ[1],uM[2].x,f,vec4(.22,.1,.22,.16)),1.);\n#endif\n#ifdef W0\nif(uW>.5){vec2 s=(f-uB[0].xy-vec2(0.,uB[0].z*.5))/(uB[0].z*vec2(.56,.34));c.rgb*=1.-.9*uM[0].x*exp(-dot(s,s));}\n#endif\nc=ov(c,L,1.);c=ov(c,N,1.);c=ov(c,M,1.);\n#ifdef W1\nc=ov(c,wear(uO,vec4(66.667,-283.333,483.333,1033.333),uM[1],uF[1],uN,1.,f,uB[1],uE[1],uA[1]),1.);\n#endif\nc=ov(c,L,uE[0].x);c=ov(c,N,uE[2].x);\n#ifdef W0\nif(uW>.5)c=ov(c,fore(uC,uQ[0],uM[0].x,f,vec4(.07,.07,.01,.07),vec2(.575,.625)),1.);\n#endif\n#ifdef W2\nif(uW>.5)c=ov(c,fore(uG,uQ[1],uM[2].x,f,vec4(.1,.1,.01,.05),vec2(.03,.2)),1.);\n#endif\ngl_FragColor=c;}'].join('\n');
+function fs(m) { return [0, 1, 2].map(function (i) { return m >> i & 1 ? '#define W' + i + '\n' : ''; }).join('') + FS; }
 
 var TILE = [[313, 400, 690], [311, 325, 595], [323, 400, 622]]; /* eye line and head height in each tile */
 
@@ -58,7 +60,7 @@ function keys(u, m) { /* the cut-out of every portrait, once */
     x.putImageData(d, 0, 0); r.push(c); }
   return KEYS[u] = r;
 }
-var HOW = { alpha: false, antialias: true };
+var HOW = { alpha: false, antialias: (window.devicePixelRatio || 1) < 1.5 }; /* on a fine screen the edges of the petals are smooth by themselves */
 var CW = 600, CH = 860; /* one portrait of the spare drawing, in dots */
 window.MiaTrio = function (o) {
   var cv = o.canvas, reduce = o.reduce, self = this, flat = !!o.flat, X2 = flat && cv.getContext('2d', { alpha: false });
@@ -68,7 +70,10 @@ window.MiaTrio = function (o) {
     [[gl.VERTEX_SHADER, QV], [gl.FRAGMENT_SHADER, f]].forEach(function (s) { var x = gl.createShader(s[0]); gl.shaderSource(x, s[1]); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); });
     gl.linkProgram(p); var c = {}; return { p: p, a: gl.getAttribLocation(p, 'aP'), u: function (k) { return k in c ? c[k] : c[k] = gl.getUniformLocation(p, k); } };
   }
-  var B, P, X, petals; if (gl) try { B = prog(BG); X = prog(UP); P = prog(FS); petals = new MiaPetals(gl); } catch (e) { if (window.console) console.warn(e.message); return; }
+  var B, P, X, petals, many = {}, par = gl && gl.getExtension('KHR_parallel_shader_compile'); if (gl) try { B = prog(BG); X = prog(UP); many[7] = prog(fs(7)); petals = new MiaPetals(gl); } catch (e) { if (window.console) console.warn(e.message); return; }
+  /* one person dressed: a program only for that one, prepared aside. Until it is ready the full one is used */
+  var half = {}; function side(m) { if (many[m] || half[m] || !par) return; var p = half[m] = gl.createProgram(); [[gl.VERTEX_SHADER, QV], [gl.FRAGMENT_SHADER, fs(m)]].forEach(function (s) { var x = gl.createShader(s[0]); gl.shaderSource(x, s[1]); gl.compileShader(x); gl.attachShader(p, x); }); gl.linkProgram(p); }
+  function which(m) { if (many[m]) return many[m]; var p = half[m]; if (p && gl.getProgramParameter(p, par.COMPLETION_STATUS_KHR) && gl.getProgramParameter(p, gl.LINK_STATUS)) { var c = {}; return many[m] = { p: p, a: gl.getAttribLocation(p, 'aP'), u: function (k) { return k in c ? c[k] : c[k] = gl.getUniformLocation(p, k); } }; } return many[7]; }
   this.ok = true;
   var qb = gl && gl.createBuffer(); if (gl) gl.bindBuffer(gl.ARRAY_BUFFER, qb), gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   function tex(src, al) { if (flat) return src; var t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); [['MIN_FILTER', 'LINEAR'], ['MAG_FILTER', 'LINEAR'], ['WRAP_S', 'CLAMP_TO_EDGE'], ['WRAP_T', 'CLAMP_TO_EDGE']].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D, gl['TEXTURE_' + k[0]], gl[k[1]]); }); if (al) gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); al = al ? gl.RGBA : gl.RGB; gl.texImage2D(gl.TEXTURE_2D, 0, al, al, gl.UNSIGNED_BYTE, src); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); return t; }
@@ -188,37 +193,44 @@ window.MiaTrio = function (o) {
     if (!reduce) petals.draw(PM, D, back.list);
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     if (vid && vid.readyState > 1 && vid.currentTime !== vt) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tV); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, vid); pass(); }
+    var need = 0; for (var n0 = 0; n0 < 3; n0++) if (rv[n0] > .004) need |= 1 << n0; if (window.MiaKit.live && !half[0]) side(0); /* the light program is prepared after the entrance: two at once kept a phone four seconds longer at the door */ P = which(need);
     gl.useProgram(P.p); gl.uniform3fv(P.u('uF[0]'), [pose[5] / 10, pose[6] / 10, pose[7] / 1000, pose[0] / 10, pose[1] / 10, pose[2] / 1000, pose[8] / 10, pose[9] / 10, pose[10] / 1000]); gl.uniform2f(P.u('uN'), pose[3] / 10, pose[4] / 10); var R = places(), fl = [];
     [['uO', worn[1]], ['uS', worn[0]], ['uH', worn[2]], ['uC', spots[0]], ['uG', spots[1]]].forEach(function (v, j) { gl.activeTexture(gl.TEXTURE2 + j); gl.bindTexture(gl.TEXTURE_2D, v[1] || tK); gl.uniform1i(P.u(v[0]), 2 + j); });
     for (var j = 0; j < 3; j++) fl.push(rv[j], gl3[j]); gl.uniform2fv(P.u('uM[0]'), fl); gl.uniform4f(P.u('uQ[0]'), R[0][0], R[0][1], R[0][2], R[0][3]); gl.uniform4f(P.u('uQ[1]'), R[1][0], R[1][1], R[1][2], R[1][3]);
     gl.uniform3f(P.u('uP'), pres(0), pres(1), pres(2)); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tK); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tV);
     gl.uniform1i(P.u('uV'), 0); gl.uniform1i(P.u('uK'), 1); gl.uniform2f(P.u('uR'), w, h); gl.uniform1f(P.u('uD'), dpr); gl.uniform1f(P.u('uW'), tall ? 1 : 0);
+    var bx = [1e9, 1e9, -1e9, -1e9]; function room(a, b, c, e) { bx = [Math.min(bx[0], a), Math.min(bx[1], b), Math.max(bx[2], c), Math.max(bx[3], e)]; }
     for (var i = 0; i < 3; i++) {
       var s = now[i], fr = i === 1 ? 1 - Math.max(now[0][4], now[2][4]) : s[4], k = (tall ? 0 : 1) * (5 + 9 * fr) * (w / 1500), f = Math.min(1, Math.max(0, fr)); f = f * f * (3 - 2 * f);
       gl.uniform4f(P.u('uB[' + i + ']'), s[0] + sx * k + off, s[1] - sy * k * .6, s[2], s[3]);
       gl.uniform4f(P.u('uE[' + i + ']'), i === 1 ? 0 : f, s[5], i === 0 ? -1 : i === 2 ? 1 : .35, i === 2 ? 1 : .25);
       gl.uniform3f(P.u('uA[' + i + ']'), TILE[i][0], TILE[i][1], TILE[i][2]);
+      var z = s[2] / TILE[i][2], X0 = s[0] + sx * k + off - TILE[i][0] * z, Y0 = s[1] - sy * k * .6 - TILE[i][1] * z; if (pres(i) > .004) room(X0, Y0 - (i === 1 && need & 2 ? 300 * z : 0), X0 + 600 * z, Y0 + 860 * z);
     }
-    quad(P);
+    [0, 2].forEach(function (m, j) { if (need >> m & 1) room(R[j][0], R[j][1], R[j][0] + R[j][2], R[j][1] + R[j][3]); });
+    /* only where somebody is: the empty places at the sides cost nothing */
+    if (!(tall && need)) { var l = Math.max(0, Math.floor(bx[0] * dpr)), b0 = Math.max(0, Math.floor((h - bx[3]) * dpr)); gl.enable(gl.SCISSOR_TEST); gl.scissor(l, b0, Math.max(0, Math.min(cv.width, Math.ceil(bx[2] * dpr)) - l), Math.max(0, Math.min(cv.height, Math.ceil((h - bx[1]) * dpr)) - b0)); }
+    quad(P); gl.disable(gl.SCISSOR_TEST);
     if (!reduce) petals.draw(PM, D, front.list);
   }
   var raf = 0, bad = 0, dead = false; /* one loop only: a new start always cancels the old request. A single failed frame never stops it */
-  function die() { if (dead) return; dead = true; run = ready = false; cancelAnimationFrame(raf); if (o.onlost) o.onlost(); }
+  function die() { if (dead) return; dead = true; run = ready = false; window.MiaKit.caf(raf); if (o.onlost) o.onlost(); }
+  function restless() { var y = layout(cur); return !!pull || Math.abs(off - pull) > .5 || !tall && Math.abs(sx - mx) + Math.abs(sy - my) > .05 || now.some(function (x, i) { return Math.abs(x[0] - y[i][0]) + Math.abs(x[2] - y[i][2]) > 2.5; }); } /* somebody is stepping forward */
   function frame(t) {
-    if (!run) return; var gap = flat ? 28 : window.MiaKit.gap('trio'); if (gap && t - last < gap) { raf = requestAnimationFrame(frame); return; } var dt = Math.min((t - last) / 1000 || 0, .05); last = t;
-    try { step(dt); draw(); bad = 0; } catch (e) { if (window.console) console.warn(e.message); if (++bad > 20) { die(); return; } }
+    if (!run) return; var gap = flat ? 28 : window.MiaKit.gap('trio'); if (gap && t - last < gap) { raf = window.MiaKit.raf(frame); return; } var dt = Math.min((t - last) / 1000 || 0, .12); last = t; /* a busy computer shows fewer pictures, but the people move as fast as always */
+    try { step(dt); if (!window.MiaKit.weak || restless()) window.MiaKit.hot(); /* only a card inside the processor rests between the movements */ draw(); bad = 0; } catch (e) { if (window.console) console.warn(e.message); if (++bad > 20) { die(); return; } }
     if (reduce && !now.some(function (x, i) { var y = layout(cur)[i]; return Math.abs(x[0] - y[0]) + Math.abs(x[4] - y[4]) * 50 > .5; }) && rv.every(function (v, i) { return v === ((i === 1 ? wear && cur < 0 : cur === i) && dressed(i) ? 1 : 0); })) { run = false; return; }
-    raf = requestAnimationFrame(frame);
+    raf = window.MiaKit.raf(frame);
   }
-  function wake() { if (ready && vis && !run) { run = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } }
-  this.pause = function (p) { vis = !p; if (p) { run = false; cancelAnimationFrame(raf); } else wake(); if (vid) { if (p) vid.pause(); else vid.play().catch(function () {}); } };
+  function wake() { if (ready && vis && !run) { run = true; last = performance.now(); window.MiaKit.caf(raf); raf = window.MiaKit.raf(frame); } }
+  this.pause = function (p) { vis = !p; if (p) { run = false; window.MiaKit.caf(raf); } else wake(); if (vid) { if (p) vid.pause(); else vid.play().catch(function () {}); } };
   /* built, but still waiting behind the gate: not a frame is painted in vain */
   this.load = function () { var k = 'assets/trio-' + (o.small ? 'm' : 'd'); return Promise.all([img(k + '.webp'), img(k + '-a.webp')]).then(function (m) { if (dead) throw new Error('lost'); tV = tex(m[0]); tK = flat ? keys(k, m[1]) : tex(m[1]); vis = false; ready = true; size(true); draw(); }); };
   this.paint = function () { if (ready) draw(); };
   /* takes over from another scene exactly where that one stood */
   this.like = function (b) { var s = b.pose(); if (now && s.now) now = s.now; cur = s.cur; wear = s.wear; rv = s.rv; gl3 = s.gl3; sx = mx = s.mx; sy = my = s.my; T = Math.max(T, .1); if (ready) draw(); };
   this.pose = function () { return { now: now && now.map(function (r) { return r.slice(); }), cur: cur, wear: wear, rv: rv.slice(), gl3: gl3.slice(), mx: mx, my: my }; };
-  this.end = function () { dead = true; run = ready = false; vid = null; cancelAnimationFrame(raf); var e = gl && gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.remove(); };
+  this.end = function () { dead = true; run = ready = false; vid = null; window.MiaKit.caf(raf); var e = gl && gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.remove(); };
   this.snap = function (plain) { var a = [back, front], e = { list: [] }; if (plain) back = front = e; draw(); var u = cv.toDataURL('image/png'); back = a[0]; front = a[1]; return u; };
   var tok = 0;
   this.video = function (v) { vid = v; vt = mt = -1; var my = ++tok; if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function seen(t, m) { if (dead || my !== tok) return; mt = m.mediaTime; v.requestVideoFrameCallback(seen); }); };
@@ -230,7 +242,7 @@ window.MiaTrio = function (o) {
     cur = i; if (i >= 0) { self.dress(); gl3[i] = -.6; } wake(); };
   /* the mask: on while the pointer rests on her face */
   this.dress = function () { /* hers first, then the men's */
-    if (self.busy) return self.busy; var z = '-' + (o.small ? 'm' : 'd') + '.webp';
+    if (self.busy) return self.busy; if (gl) [1, 2, 4].forEach(side); var z = '-' + (o.small ? 'm' : 'd') + '.webp';
     function get(n, al, put) { return img('assets/' + n + (al ? z : '-d.webp')).then(function (m) { return m.decode ? m.decode().then(function () { return m; }, function () { return m; }) : m; }).then(function (m) { if (dead) throw new Error('lost'); put(al ? mip(m) : tex(m)); wake(); }); }
     return self.busy = get('zayka', true, function (t) { worn[1] = t; }).then(function () { return Promise.all([get('misto', false, function (t) { spots[0] = t; }), get('cherep', true, function (t) { worn[0] = t; gl3[0] = -.3; })]); }).then(function () { return Promise.all([get('moto', false, function (t) { spots[1] = t; }), get('sholom', true, function (t) { worn[2] = t; gl3[2] = -.3; })]); }).catch(function () { self.busy = null; });
   };
@@ -262,5 +274,5 @@ window.MiaTrio = function (o) {
   };
   cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); die(); });
 };
-window.MiaTrio.warm = function (cv) { return window.MiaKit.warm(cv, HOW, [[QV, BG], [QV, UP], [QV, FS], window.MiaPetals.src]); };
+window.MiaTrio.warm = function (cv) { return window.MiaKit.warm(cv, HOW, [[QV, BG], [QV, UP], [QV, fs(7)], window.MiaPetals.src]); };
 })();

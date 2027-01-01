@@ -51,10 +51,10 @@ window.MiaVine = function (row, url, reduce) {
   }
   function step(t) {
     raf = 0; var k = Math.min(1, (t - t0) / (route ? 720 : 560)), e = P.length + 24; head = e * (1 - Math.pow(1 - k, 2.2)); var b = Math.max(0, Math.min(1, (t - t0 - 420) / 480)); tail = route * b * b * (3 - 2 * b);
-    draw(); if (k < 1 || b < 1) raf = requestAnimationFrame(step); else fromI = -1;
+    draw(); if (k < 1 || b < 1) raf = window.MiaKit.raf(step); else fromI = -1;
   }
-  function rest() { cancelAnimationFrame(raf); raf = 0; if (cur < 0) return; build(fromI, cur); head = P.length + 24; tail = route; draw(); }
-  this.to = function (i, still) { if (i === cur) return; fromI = cur; cur = i; if (!row.offsetWidth) return; if (cv.width !== Math.round((row.offsetWidth + PAD * 2) * d)) fit(); if (reduce || still) return rest(); build(fromI, i); head = tail = 0; cancelAnimationFrame(raf); t0 = performance.now(); raf = requestAnimationFrame(step); };
+  function rest() { window.MiaKit.caf(raf); raf = 0; if (cur < 0) return; build(fromI, cur); head = P.length + 24; tail = route; draw(); }
+  this.to = function (i, still) { if (i === cur) return; fromI = cur; cur = i; if (!row.offsetWidth) return; if (cv.width !== Math.round((row.offsetWidth + PAD * 2) * d)) fit(); if (reduce || still) return rest(); build(fromI, i); head = tail = 0; window.MiaKit.caf(raf); t0 = performance.now(); raf = window.MiaKit.raf(step); };
   this.fit = function () { if (!row.offsetWidth) return; fit(); rest(); };
   document.addEventListener('visibilitychange', function () { if (document.hidden && raf) rest(); });
 };

@@ -217,16 +217,16 @@ function Book(o) {
   /* nobody touches the book and the chains have settled: it only breathes, and half of the frames is enough. The first movement of a hand brings all of them back at once */
   function quiet() { return st.ready && st.show === 1 && !st.focus && !st.focusTo && !st.open && !st.openTo && !st.drag && !st.vy && st.idle === 1 && st.off < .06 && Math.abs(st.look[0] - st.lookS[0]) + Math.abs(st.look[1] - st.lookS[1]) < .01 && chains.calm(); }
   function frame(now) {
-    if (!running) return; var gap = st.drag ? 0 : window.MiaKit.gap('book'); if (!reduce && quiet()) gap = window.MiaKit.level ? 30 : 45; if (gap && now - last < gap) { raf = requestAnimationFrame(frame); return; }
+    if (!running) return; var gap = st.drag ? 0 : window.MiaKit.gap('book'); if (!reduce && quiet()) gap = 28; else if (st.drag || st.focus !== st.focusTo || st.open !== st.openTo || st.zm !== st.zmTo || Math.abs(st.vy) > .25 || flips.some(function (f) { return f.p !== f.to; })) window.MiaKit.hot(); if (gap && now - last < gap) { raf = window.MiaKit.raf(frame); return; }
     var dt = Math.min((now - last) / 1000 || 0, .05); last = now;
     if (!reduce) { time += dt; }
     try { step(dt); if (!rest()) draw(dt); bad = 0; } catch (e) { if (window.console) console.warn(e.message); if (++bad > 20) { die(); return; } }
     var busy = st.drag || Math.abs(st.focus - st.focusTo) > .001 || Math.abs(st.open - st.openTo) > .001 || Math.abs(st.vy) > .01 || st.zm !== st.zmTo || Math.abs(st.sideS - st.side) > .002 || flips.some(function (f) { return f.p !== f.to; });
-    if (!reduce || busy) raf = requestAnimationFrame(frame); else looping = false;
+    if (!reduce || busy) raf = window.MiaKit.raf(frame); else looping = false;
   }
   var looping = false, raf = 0, bad = 0, dead = false; /* one loop only, and a single failed frame never stops it */
-  function die() { if (dead) return; dead = true; running = looping = st.ready = false; cancelAnimationFrame(raf); if (o.onlost) o.onlost(); }
-  function kick() { if (!running) return; if (!looping || reduce) { if (looping) return; looping = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); } }
+  function die() { if (dead) return; dead = true; running = looping = st.ready = false; window.MiaKit.caf(raf); if (o.onlost) o.onlost(); }
+  function kick() { if (!running) return; if (!looping || reduce) { if (looping) return; looping = true; last = performance.now(); window.MiaKit.caf(raf); raf = window.MiaKit.raf(frame); } }
 
   function step(dt) {
     st.show = st.ready ? (reduce ? 1 : Math.min(1, st.show + dt / 1.4)) : 0;
@@ -326,8 +326,11 @@ function Book(o) {
       size(); seed(); st.ready = true; if (reduce) st.yaw = .5; kick();
     });
   };
-  this.pages = function (list) { /* [{key:'f0', canvas}] */ if (dead) return; still = ''; list.forEach(function (x) { tex[x.key] = upload(x.canvas, false, x.key[0] === 'f' && window.MiaKit.level > 0); /* the text stays sharp when a page is enlarged */ if (small) x.canvas.width = x.canvas.height = 1; }); if (reduce) kick(); };
-  this.end = function () { dead = true; running = looping = st.ready = false; cancelAnimationFrame(raf); var e = gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.remove(); };
+  this.pages = function (list) { /* [{key:'f0', canvas}] */ if (dead) return Promise.resolve(); var at = 0;
+    return new Promise(function (ok) { (function next() { /* one page in one breath: eight at once would stop the chains of the 18+ window for half a second */
+      if (dead || at >= list.length) { still = ''; if (reduce) kick(); return ok(); } var x = list[at++]; tex[x.key] = upload(x.canvas, false, x.key[0] === 'f' && window.MiaKit.level > 0); /* the text stays sharp when a page is enlarged */ if (small) x.canvas.width = x.canvas.height = 1; still = '';
+      if (st.openTo) next(); else setTimeout(next, 30); })(); }); };
+  this.end = function () { dead = true; running = looping = st.ready = false; window.MiaKit.caf(raf); var e = gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); cv.remove(); };
   this.hasPages = function () { return !!tex.f0; };
   /* the four corners of the upper edge in the dots of the slot: the winter snow lies there (js/winter.js). None while the book is open or on its way */
   var TP = null;
@@ -350,7 +353,7 @@ function Book(o) {
   this.pan = function (v) { st.pan = v; kick(); };
   this.maxPage = LEAVES - 1;
   this.paint = function () { if (!running && !dead && st.ready) draw(0); }; /* one frame in advance, unseen: the first look at the book then costs nothing */
-  this.pause = function (p) { if (reduce || dead) return; if (p) { running = false; looping = false; cancelAnimationFrame(raf); } else if (!running) { running = true; kick(); } };
+  this.pause = function (p) { if (reduce || dead) return; if (p) { running = false; looping = false; window.MiaKit.caf(raf); } else if (!running) { running = true; kick(); } };
   cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); die(); });
   size(); seed(); kick();
 }

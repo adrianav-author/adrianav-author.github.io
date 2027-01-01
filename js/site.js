@@ -146,14 +146,14 @@ addEventListener('pointerdown', function () { if (vid.src && vid.paused && live(
   var seen = new IntersectionObserver(function (es) { var k = 0; es.forEach(function (e) { if (e.isIntersecting) { if (!e.target.closest('.covers')) e.target.style.setProperty('--d', (k++ * 90) + 'ms'); e.target.classList.add('on'); seen.unobserve(e.target); } }); }, { rootMargin: '0px 0px -12% 0px' });
   [].forEach.call(d.querySelectorAll('.rv'), function (e) { seen.observe(e); });
   new IntersectionObserver(function (e) { $('soc').classList.toggle('on', latest(e)); }, { threshold: .3 }).observe($('soc')); /* lights come back every time */
-  var due2 = false, bar = $('bar'), up = $('up'), down = $('down'), end = $('contacts'), lastY = 0, due = false, upw = false;
+  var due2 = false, bar = $('bar'), up = $('up'), down = $('down'), end = $('contacts'), lastY = 0, due = false, upw = false, endY = 1e9, long = 1e9, when = -1e9;
   function tick() {
-    due = false; var H = innerHeight, y = scrollY;
+    due = false; var H = innerHeight, y = scrollY, t = performance.now(); if (t - when > 400) { when = t; endY = end.getBoundingClientRect().top + y; long = d.documentElement.scrollHeight; } /* measured now and then, not in every frame of a scroll */
     if (Math.abs(y - lastY) > 6) { bar.classList.toggle('hid', y > (innerWidth <= 900 || hands ? 70 : H * .5) && y > lastY); upw = y < lastY; lastY = y; }
-    down.classList.toggle('off', end.getBoundingClientRect().top < H * .92);
+    down.classList.toggle('off', endY - y < H * .92);
     down.classList.toggle('low', y > 80); if (!due2) { due2 = true; setTimeout(aside, 120); }
     if (jump && innerWidth <= 1080) bar.classList.toggle('hid', y > H * .5);
-    bar.classList.toggle('solid', y > H * .6); up.classList.toggle('on', y > H * 1.5 && (upw || y > d.documentElement.scrollHeight - H * 1.4));
+    bar.classList.toggle('solid', y > H * .6); up.classList.toggle('on', y > H * 1.5 && (upw || y > long - H * 1.4));
   }
   /* the arrow steps aside from anything that can be pressed or opened under it */
   function aside() { due2 = false; var r = down.getBoundingClientRect(), x = r.left + r.width / 2, hit = y0() ? [[x - 30, r.top], [x + 30, r.top], [x, r.top + 12], [x - 30, r.bottom - 2], [x + 30, r.bottom - 2]].some(function (p) { return d.elementsFromPoint(p[0], p[1]).some(function (e) { return e !== down && !down.contains(e) && e.closest('h2,summary,.fm,.btn,.themes button,.eds button,.covers a,.hint'); }); }) : false; down.classList.toggle('dim', hit); }
@@ -301,9 +301,19 @@ var printed = null;
   if (print && wings) { mia.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') off(); }); mia.addEventListener('focus', function () { if (mia.matches(':focus-visible')) off(); }); }
   /* language of the edition */
   var tabs = $('eds'), T = [].slice.call(tabs.children), vine = null;
-  function ed(b, go) { T.forEach(function (t) { var on = t === b; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; $('ed-' + t.dataset.ed).classList.toggle('on', on); }); if (vine) vine.to(T.indexOf(b)); if (go) b.focus(); }
+  /* every edition shows its own cover: the new one comes softly over the old one, and the snow falls off and gathers again */
+  var cov = tabs.closest('.shop').querySelector('.cov'), pic = cov.querySelector('img'), face = pic.getAttribute('src').replace(/(-m)?\.webp$/, ''), turn = 0;
+  function cover(to) {
+    var my = ++turn; if (!to || to === face) return; var n = pic.cloneNode(false), go = function () {
+      if (my !== turn) return; face = to; var was = pic; pic = n; n.classList.add('nx'); cov.insertBefore(n, cov.querySelector('canvas')); var w = window.MiaWinter; if (w && w.piles) w.piles.forEach(function (p) { if (p.edge === cov && p.shake) p.shake(0); });
+      n.offsetWidth; n.classList.add('on'); setTimeout(function () { was.remove(); n.classList.remove('nx', 'on'); }, reduce ? 0 : 720);
+    };
+    n.loading = 'eager'; n.srcset = to + '-m.webp 560w, ' + to + '.webp 860w'; n.src = to + '-m.webp'; (n.decode ? n.decode() : new Promise(function (ok, no) { n.onload = ok; n.onerror = no; })).then(go, function () {});
+  }
+  function ed(b, go) { cover($('ed-' + b.dataset.ed).dataset.cov); T.forEach(function (t) { var on = t === b; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; $('ed-' + t.dataset.ed).classList.toggle('on', on); }); if (vine) vine.to(T.indexOf(b)); if (go) b.focus(); }
   T.forEach(function (t) { var p = $('ed-' + t.dataset.ed); t.setAttribute('aria-controls', p.id); p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-label', t.getAttribute('aria-label')); });
   tabs.hidden = false; tabs.parentNode.classList.add('tabs'); ed(T[0]);
+  new IntersectionObserver(function (e, me) { if (!latest(e)) return; me.disconnect(); T.forEach(function (t) { var i = new Image(); i.sizes = pic.sizes; var u = $('ed-' + t.dataset.ed).dataset.cov; i.srcset = u + '-m.webp 560w, ' + u + '.webp 860w'; }); }).observe(cov); /* the other covers are at hand before they are asked for */
   /* the vine is made when the shop comes into view */
   if (window.MiaVine) { new IntersectionObserver(function (e, me) { if (!latest(e)) return; me.disconnect(); vine = new MiaVine(tabs, 'assets/trojandy.webp', reduce); if (!vine.to) { vine = null; return; } redo.push(function () { vine.fit(); }); vine.to(T.findIndex(function (t) { return t.tabIndex === 0; })); var w = innerWidth; addEventListener('resize', function () { if (innerWidth !== w) { w = innerWidth; vine.fit(); } }); if (d.fonts) d.fonts.ready.then(function () { vine.fit(); }); }, { threshold: .6 }).observe(tabs); }
   tabs.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) ed(b); });
