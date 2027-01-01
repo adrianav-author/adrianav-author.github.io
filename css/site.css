@@ -322,6 +322,10 @@ p{text-wrap:pretty}
 .gate.go .gate-dark{animation:melt 1s .28s ease-in-out both}
 @keyframes gone{to{opacity:0;transform:scale(.97)}}
 
+.snow{position:fixed;inset:0;width:100%;height:100%;z-index:29;pointer-events:none}.reading .snow{visibility:hidden}
+.pile{position:absolute;pointer-events:none;opacity:0;transition:opacity 1.2s,transform .9s var(--out)}.pile.on{opacity:1}.covers a{position:relative}
+@media(hover:hover){.covers li:hover .pile{transform:translateY(-10px)}}
+.end{isolation:isolate}.fire{position:absolute;left:0;width:100%;z-index:-1;pointer-events:none}
 .air{position:fixed;inset:0;width:100%;height:100%;z-index:70;pointer-events:none;display:none}
 
 .perch-b{position:absolute;left:13px;top:-5px;width:70px;height:70px;margin:-35px 0 0 -35px;pointer-events:none}
