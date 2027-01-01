@@ -349,6 +349,7 @@ function Book(o) {
   this.zoom = function (v) { st.zmTo = v ? 1 : 0; kick(); };
   this.pan = function (v) { st.pan = v; kick(); };
   this.maxPage = LEAVES - 1;
+  this.paint = function () { if (!running && !dead && st.ready) draw(0); }; /* one frame in advance, unseen: the first look at the book then costs nothing */
   this.pause = function (p) { if (reduce || dead) return; if (p) { running = false; looping = false; cancelAnimationFrame(raf); } else if (!running) { running = true; kick(); } };
   cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); die(); });
   size(); seed(); kick();

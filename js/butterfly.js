@@ -25,11 +25,13 @@ Skin.prototype.get = function (n, d, under) {
     o[i + 3] = a[i + 3]; }
   x.putImageData(I, 0, 0); return P.s[id] = c;
 };
+/* every shade is made beforehand in the free moments, so that no beat of a wing ever waits for it */
+function shades(s, i) { if (i < 64 && window.requestIdleCallback) requestIdleCallback(function (t) { while (i < 64 && t.timeRemaining() > 5) { s.get(i & 1, (i >> 1 & 15) / LV * 2 - 1, i > 31); i++; } shades(s, i); }); }
 var S = null, skins = [null, null], asked = [0, 0], FILE = ['assets/wings.webp', 'assets/wings-m.webp'];
 var YS = [.222, .2, .175, .155, .135, .1, .05, 0, -.05, -.085, -.11, -.17, -.25, -.33, -.41, -.47], RS = [.026, .042, .04, .032, .05, .064, .07, .066, .054, .041, .04, .047, .048, .043, .033, .018];
 function stage(cb, skin) {
   skin = skin ? 1 : 0; if (!S) { var c = document.createElement('canvas'); c.width = c.height = 420; S = { c: c, x: c.getContext('2d'), paint: paint, ok: true }; if (!S.x) S = null; }
-  if (skins[skin]) return cb(); if (!asked[skin]) asked[skin] = window.MiaKit.img(FILE[skin]).then(function (im) { skins[skin] = new Skin(im); }); asked[skin].then(cb, function () { asked[skin] = 0; });
+  if (skins[skin]) return cb(); if (!asked[skin]) asked[skin] = window.MiaKit.img(FILE[skin]).then(function (im) { skins[skin] = new Skin(im); shades(skins[skin], 0); }); asked[skin].then(cb, function () { asked[skin] = 0; });
 }
 /* pose: f forward, u up, a wing angle, h hind wing angle, x flex, s sweep, l legs. Returns the painted square */
 function paint(o, n, skin) {

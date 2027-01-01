@@ -25,6 +25,7 @@ function busy() { return d.hidden || over || !begun() || root.classList.contains
 var sky = layer('snow'), x = sky.getContext('2d'), W = 0, H = 0, dpr = 1, L = [], P = [], run = false, last = 0, top = $('top'), end = $('support') || $('contacts'), heroB = -1e5, endT = 1e5, sy = 0, dot = null, wind = 0;
 if (!x) return;
 function sprite(blur) { var c = d.createElement('canvas'), q, g; c.width = c.height = 48; q = c.getContext('2d'); g = q.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(blur ? .2 : .42, 'rgba(250,251,255,' + (blur ? .7 : .9) + ')'); g.addColorStop(1, 'rgba(235,240,255,0)'); q.fillStyle = g; q.fillRect(0, 0, 48, 48); return c; }
+var zoned = 0; /* measured now and then, in between it follows the scrolling: measuring in every frame costs more than the snow itself */
 function zones() { heroB = top ? top.getBoundingClientRect().bottom : -1e5; endT = end ? end.getBoundingClientRect().top : 1e5; }
 function seed() {
   var n = K.few(Math.round(clamp(W * H / 8200, 52, 150))), i; while (L.length > n) L.pop();
@@ -33,8 +34,8 @@ function seed() {
 }
 function fit() { W = innerWidth; H = innerHeight; dpr = dots(); sky.width = Math.round(W * dpr); sky.height = Math.round(H * dpr); seed(); zones(); }
 function tick(n) {
-  if (!run) return; requestAnimationFrame(tick); if (busy()) { last = n; return; } if (!K.level && n - last < 28) return;
-  var dt = Math.min((n - last) / 1000, .05), y = window.scrollY, dy = y - sy, i, f, o; last = n; sy = y; zones(); wind = Math.sin(n / 7300) * 9 + Math.sin(n / 3100) * 4;
+  if (!run) return; requestAnimationFrame(tick); if (busy()) { last = n; return; } if (!K.level && n - last < 28 || K.level === 1 && n - last < 24 && window.scrollY === sy && !P.length) return; /* slow flakes need no more than thirty pictures a second while the page stands still */
+  var dt = Math.min((n - last) / 1000, .05), y = window.scrollY, dy = y - sy, i, f, o; last = n; sy = y; if (n - zoned > 400) { zoned = n; zones(); } else { heroB -= dy; endT -= dy; } wind = Math.sin(n / 7300) * 9 + Math.sin(n / 3100) * 4;
   x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
   for (i = 0; i < L.length; i++) {
     f = L[i]; f.ph += dt * f.w; f.y += f.v * dt - dy * mix(.45, .95, f.z); f.x += (wind * (.4 + f.z) + Math.sin(f.ph) * 13) * dt;
@@ -55,6 +56,8 @@ function crumble(X, Y, h, push) { /* a little snow comes down from this place of
 }
 
 /* ---------- gathered snow: a row of little columns. Every column grows, slides to its neighbours and can be brushed away ---------- */
+/* one watcher for all the snowy edges instead of one for each */
+var eyes = null, seers = []; function watch(el, f) { seers.push([el, f]); eyes = eyes || new IntersectionObserver(function (e) { seers.forEach(function (s) { for (var i = e.length - 1; i >= 0; i--) if (e[i].target === s[0]) { s[1](e[i].isIntersecting); break; } }); }, { rootMargin: '30px' }); eyes.observe(el); }
 var piles = [], grain = null, FULL = 50; /* seconds from a bare edge to a full one */
 function noise(n, step) { var k = Math.ceil(n / step) + 2, a = [], o = [], i; for (i = 0; i < k; i++) a.push(R()); for (i = 0; i < n; i++) { var p = i / step, j = p | 0; o.push(mix(a[j], a[j + 1], soft(p - j))); } return o; }
 function tile() { var c = d.createElement('canvas'), q = c.getContext('2d'), I, i; c.width = c.height = 96; I = q.createImageData(96, 96); for (i = 0; i < I.data.length; i += 4) { var v = R(); I.data[i] = I.data[i + 1] = v > .5 ? 255 : 120; I.data[i + 2] = v > .5 ? 255 : 150; I.data[i + 3] = Math.pow(R(), 3) * 78; } q.putImageData(I, 0, 0); return c; }
@@ -103,7 +106,7 @@ function Pile(host, o) { /* host: what carries the canvas, o.edge: what the snow
   this.shake = function (push) { var r = c.getBoundingClientRect(); return me.brush(r.left, r.right, 60, push || 0); };
   this.box = function () { return seen && w ? o.edge.getBoundingClientRect() : null; };
   this.size = size; this.kind = o.kind; this.up = function () { return hi; };
-  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { me.look(e[e.length - 1].isIntersecting && begun()); }, { rootMargin: '30px' }).observe(o.edge); else seen = true;
+  if ('IntersectionObserver' in window) watch(o.edge, function (v) { me.look(v && begun()); }); else seen = true;
   piles.push(this);
 }
 /* the snow on the book: no canvas of its own. The book itself draws this shape on its upper edge as a part of it, so it turns, tilts and hides together with the book and never hangs in the air */
@@ -111,15 +114,15 @@ var BW = 6.2, BY = 4.62, BZ = .685, NB = 46, TALL = .33;
 function Drift(slot) {
   var me = this, u1 = noise(NB, NB / 5), u2 = noise(NB, 4), u3 = noise(NB, 3), h = [], m = [], dr = [], dz = [], i, j, book = null, t = null, seen = false, first = true, hold = 0, was = 0, away = 0, last = 0;
   var S = [[1.02, 0, -1], [1.09, 0, -.45], [1.1, .42, 0], [.8, .88, 0], [.25, 1, 0], [-.3, .96, 0], [-.8, .84, 0], [-1.1, .4, 0], [-1.09, 0, -.4], [-1.02, 0, -.9]], KB = S.length, g = { n: NB, k: KB, p: new Float32Array(NB * KB * 6) };
-  for (i = 0; i < NB; i++) { var u = i / (NB - 1), e = soft(u / .07) * soft((1 - u) / .07) * .92 + .08; h.push(0); m.push(e * (.5 + .36 * u1[i] + .16 * u2[i])); dr.push(e * (.16 + 1.25 * Math.pow(u3[i] * .6 + u1[i] * .4, 2))); dz.push(noise(KB, 3)); }
+  for (i = 0; i < NB; i++) { var u = i / (NB - 1), e = soft(u / .07) * soft((1 - u) / .07); h.push(0); m.push(e * (.5 + .36 * u1[i] + .16 * u2[i])); dr.push(e * (.16 + 1.25 * Math.pow(u3[i] * .6 + u1[i] * .4, 2))); dz.push(noise(KB, 3)); }
   function shape() {
-    var P = g.p, q, i, j; /* a bare column sinks into the book, nothing thin is left on top */
-    for (i = 0; i < NB; i++) for (j = 0; j < KB; j++) { q = (i * KB + j) * 6; var f = h[i], s = clamp(f / .07, 0, 1), a = S[j]; P[q] = mix(-.05, BW + .03, i / (NB - 1)); P[q + 1] = mix(BY - .3, BY + a[1] * f * TALL * (1 + (dz[i][j] - .5) * .4) + a[2] * dr[i] * TALL * Math.min(1, f * 1.5), s); P[q + 2] = a[0] * BZ * mix(.86, 1, s); }
-    for (i = 0; i < NB; i++) for (j = 0; j < KB; j++) { q = (i * KB + j) * 6; var l = Math.max(0, i - 1) * KB * 6 + j * 6, r = Math.min(NB - 1, i + 1) * KB * 6 + j * 6, o = q - (j ? 6 : 0), n = q + (j < KB - 1 ? 6 : 0), ax = P[r] - P[l], ay = P[r + 1] - P[l + 1], az = P[r + 2] - P[l + 2], bx = P[n] - P[o], by = P[n + 1] - P[o + 1], bz = P[n + 2] - P[o + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, k = Math.hypot(nx, ny, nz) || 1; P[q + 3] = nx / k; P[q + 4] = ny / k; P[q + 5] = nz / k; }
+    var P = g.p, q, i, j; /* a thin layer is a narrow heap between the boards, it reaches over them only when it is thick. A bare column is a single point on the pages: nothing is drawn there and nothing comes through the cover */
+    for (i = 0; i < NB; i++) for (j = 0; j < KB; j++) { q = (i * KB + j) * 6; var f = h[i], s = clamp(f / .16, 0, 1), a = S[j], X = mix(-.03, BW + .02, i / (NB - 1)); P[q] = mix(clamp(X, .06, BW - .26), X, s); P[q + 1] = mix(BY - .13, BY, s) + a[1] * f * TALL * (1 + (dz[i][j] - .5) * .4) + a[2] * dr[i] * TALL * soft((f - .17) / .3) * Math.min(1, f * 1.5); P[q + 2] = a[0] * BZ * Math.sqrt(s); }
+    for (i = 0; i < NB; i++) for (j = 0; j < KB; j++) { q = (i * KB + j) * 6; var l = Math.max(0, i - 1) * KB * 6 + j * 6, r = Math.min(NB - 1, i + 1) * KB * 6 + j * 6, o = q - (j ? 6 : 0), n = q + (j < KB - 1 ? 6 : 0), ax = P[r] - P[l], ay = P[r + 1] - P[l + 1], az = P[r + 2] - P[l + 2], bx = P[n] - P[o], by = P[n + 1] - P[o + 1], bz = P[n + 2] - P[o + 2], nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx, k = Math.hypot(nx, ny, nz); if (k < 1e-9) { ny = k = 1; nx = nz = 0; } P[q + 3] = nx / k; P[q + 4] = ny / k; P[q + 5] = nz / k; }
     if (book && book.snow) book.snow(g);
   }
   function drop(i, gone, push) { if (!t || gone < .04 || R() > K.few(10) / 10 * .8) return; var r = slot.getBoundingClientRect(), v = i / (NB - 1); crumble(r.left + (mix(t[0][0], t[1][0], v) + mix(t[3][0], t[2][0], v)) / 2, r.top + (mix(t[0][1], t[1][1], v) + mix(t[3][1], t[2][1], v)) / 2, gone * 14, push); }
-  this.kind = 'book'; this.edge = slot; this.c = null; this.size = function () {}; this.up = function () { return 24; }; this.box = function () { return seen && t ? slot.getBoundingClientRect() : null; }; this.heights = function () { return h; }; this.shape = function () { return g; };
+  this.kind = 'book'; this.edge = slot; this.c = null; this.size = function () {}; this.up = function () { return 24; }; this.box = function () { return seen && t ? slot.getBoundingClientRect() : null; }; this.heights = function () { return h; }; this.shape = function () { return g; }; this.shapeNow = shape;
   this.melt = function () { if (book && book.snow) book.snow(null); };
   this.grow = function (now) {
     if (!seen || !t) { was = 0; return; } var dt = was ? Math.min((now - was) / 1000, 40) : 0, i, moved = false; was = now;

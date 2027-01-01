@@ -10,7 +10,7 @@ var page = $('page'), cv = $('gl'), slot = $('slot'), btn = $('tap'), reader = $
 var K = window.MiaKit, gate = $('gate'), opened = false, asked = false, must = [], got = 0;
 function need(p) { must.push(p); var f = function () { got++; }; p.then(f, f); return p; }
 var part = .04; K.on = function (a, b) { part = Math.max(part, Math.min(.96, a / Math.max(b, 24))); gate.style.setProperty('--p', part); }; /* about two dozen pictures are needed for the beginning */
-function enter() { root.classList.add('in'); page.inert = false; root.classList.remove('lock'); }
+function enter() { root.classList.add('in'); page.inert = false; root.classList.remove('lock'); if (hands) { her(true); auto(); } } /* the time of the heroes is counted from here, not from the question */
 function yes() {
   if (asked) return; asked = true; gate.classList.remove('wait'); if (window.__late) { opened = true; gate.remove(); return enter(); } if (got >= must.length) return go();
   gate.classList.add('hold'); var t = setTimeout(go, 7000), all = Promise.all(must.map(function (p) { return p.then(null, function () {}); })); all.then(function () { setTimeout(go, 120); }); /* never longer than seven seconds, whatever happens */
@@ -106,15 +106,15 @@ function spot(e) { var r = hero.getBoundingClientRect(); return trio.hit(e.clien
 /* a screen for fingers: the three change places when they are swiped aside, round and round. The page itself is scrolled up and down as always */
 var hands = matchMedia('(hover: none)').matches, ring = [-1, 2, 0], sw = null, swept = 0, herT = 0, hers = false, autoT = 0, man = 0; /* hers: the mask was taken off by hand and is not put on again by itself; man: whose turn it is */
 function turn(n) { if (trio) pick(ring[(ring.indexOf(trio.current()) + n + 3) % 3], n); }
-/* left alone, they change by themselves: Mia, Logan, Mia, Nick and round again. A man stays for four seconds; Mia two without the mask and five in it. Any touch or scrolling starts the waiting anew */
-function auto() { clearTimeout(autoT); if (hands && !reduce) autoT = setTimeout(turns, !trio || trio.current() >= 0 ? 4000 : trio.worn() || hers ? 5000 : 7600); }
+/* left alone, they change by themselves: Mia, Logan, Mia, Nick and round again. A man stays for four seconds; Mia five without the mask and four in it. Any touch or scrolling starts the waiting anew */
+function auto() { clearTimeout(autoT); if (hands && !reduce) autoT = setTimeout(turns, !trio || trio.current() >= 0 || trio.worn() ? 4000 : hers ? 5000 : 9800); }
 function turns() {
   if (trio && dressed && live() && !sw && !open && root.classList.contains('in') && hero.getBoundingClientRect().bottom > innerHeight * .45) { var c = trio.current(); if (c < 0) { c = man; man = man ? 0 : 2; pick(c, c ? 1 : -1); } else pick(-1, c ? -1 : 1); }
   auto();
 }
 ['pointerdown', 'pointerup', 'touchmove', 'scroll', 'keydown'].forEach(function (n) { addEventListener(n, auto, { passive: true }); }); auto();
 /* Mia puts the mask on by herself when she has been on the screen for two seconds */
-function her(anew) { clearTimeout(herT); if (anew) hers = false; if (!hands || reduce || hers) return; herT = setTimeout(function () { if (trio && live() && root.classList.contains('in') && trio.current() < 0 && !trio.worn() && !sw) { mask(true); auto(); } }, 2000); }
+function her(anew) { clearTimeout(herT); if (anew) hers = false; if (!hands || reduce || hers) return; herT = setTimeout(function () { if (trio && live() && root.classList.contains('in') && trio.current() < 0 && !trio.worn() && !sw) { mask(true); auto(); } }, 5000); }
 [].forEach.call(d.querySelectorAll('.swipe'), function (b) { b.addEventListener('click', function () { turn(+b.dataset.n); }); });
 hero.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' || !e.isPrimary || e.target.closest('a,button')) return; sw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp }; });
 hero.addEventListener('pointermove', function (e) { if (!sw || e.pointerId !== sw.id || !trio) return; var x = e.clientX - sw.x; if (Math.abs(x) > 8 && Math.abs(x) > Math.abs(e.clientY - sw.y)) { sw.on = true; trio.pull(x * .4); } });
@@ -149,7 +149,7 @@ addEventListener('pointerdown', function () { if (vid.src && vid.paused && live(
   var due2 = false, bar = $('bar'), up = $('up'), down = $('down'), end = $('contacts'), lastY = 0, due = false, upw = false;
   function tick() {
     due = false; var H = innerHeight, y = scrollY;
-    if (Math.abs(y - lastY) > 6) { bar.classList.toggle('hid', y > H * .5 && y > lastY); upw = y < lastY; lastY = y; }
+    if (Math.abs(y - lastY) > 6) { bar.classList.toggle('hid', y > (innerWidth <= 900 || hands ? 70 : H * .5) && y > lastY); upw = y < lastY; lastY = y; }
     down.classList.toggle('off', end.getBoundingClientRect().top < H * .92);
     down.classList.toggle('low', y > 80); if (!due2) { due2 = true; setTimeout(aside, 120); }
     if (jump && innerWidth <= 1080) bar.classList.toggle('hid', y > H * .5);
@@ -169,11 +169,11 @@ addEventListener('pointerdown', function () { if (vid.src && vid.paused && live(
 /* ---------- book ---------- */
 var bookOn = false, hint = $('hint').textContent, mould = cv.cloneNode(false), cfree = true; mould.removeAttribute('id');
 function solid() { $('flat').hidden = true; $('hint').textContent = hint; btn.disabled = false; }
-function near() { var r = $('book').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; }
-function awake() { return opened && !d.hidden && (open || bookOn || near()); }
+function near() { var r = $('book').getBoundingClientRect(); return r.top < innerHeight - 1 && r.bottom > 1; }
+function awake() { return opened && !d.hidden && (open || near()); } /* only touching the lower edge of the first screen is not being seen: there the whole strength belongs to the faces */
 function startBook() {
   var t; addEventListener('resize', function () { clearTimeout(t); t = setTimeout(function () { if (book) book.resize(); }, 120); });
-  new IntersectionObserver(function (e) { bookOn = latest(e); $('book').classList.toggle('live', bookOn); if (book && !open) book.pause(!awake()); }, { threshold: [0, .01] }).observe($('book')); /* .01: touching the edge of the screen and being seen are two different notes */
+  new IntersectionObserver(function (e) { bookOn = latest(e); $('book').classList.toggle('live', near()); if (book && !open) book.pause(!awake()); }, { threshold: [0, .01] }).observe($('book')); /* .01: touching the edge of the screen and being seen are two different notes */
   d.addEventListener('visibilitychange', function () { if (book) book.pause(!awake()); });
   addEventListener('pointermove', function (e) { if (book && e.pointerType === 'mouse') book.look(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); }, { passive: true });
   return (window.MiaBook ? MiaBook.warm(cv) : Promise.resolve()).then(function () { return K.soft ? light() : makeBook(); });
@@ -184,12 +184,12 @@ function makeBook() {
   if (!me.ok) { c.remove(); later('book', makeBook); return book ? Promise.resolve() : light(); }
   var dir = slot.dataset.cover; /* every language may have its own cover */
   return me.load({ front: dir + (small || !K.rich ? 'front-m.webp' : 'front.webp'), spine: dir + 'spine.webp', back: dir + 'back.webp', over: dir + 'over.webp' }).then(function () {
-    me.state.show = 1; if (!book) { seat(me, c); me.paged = rest1().then(sheets).then(me.pages); return me.paged; }
+    me.state.show = 1; if (!book) { seat(me, c); me.paged = rest1().then(sheets).then(me.pages).then(function () { spare(me.paint); }); return me.paged; }
     me.pause(true); me.paged = sheets().then(me.pages); return me.paged.then(function swap() { if (open || g) return setTimeout(swap, 400); if (!me.gone) seat(me, c); }); /* never changed in the reader's hands */
   }).catch(function () { if (book === me) return; if (!me.gone) me.end(); later('book', makeBook); if (!book) return light(); });
 }
 function seat(me, c) {
-  var old = book; if (old && old !== me) me.state.yaw = old.state.yaw; book = me; if (c) { cv = c; c.classList.remove('wait'); well('book'); } solid(); me.pause(!awake()); if (old && old !== me) setTimeout(old.end, c ? 60 : 0);
+  var old = book; if (old && old !== me) me.state.yaw = old.state.yaw; book = me; if (c) { cv = c; c.classList.remove('wait'); well('book'); } solid(); me.pause(!awake()); spare(me.paint); if (old && old !== me) setTimeout(old.end, c ? 60 : 0);
 }
 /* no 3D at the moment: the same book made of plain layers. It sways, turns and opens too, at the same page */
 function light(yaw) {
