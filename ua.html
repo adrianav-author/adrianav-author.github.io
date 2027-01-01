@@ -9,16 +9,19 @@
 <meta name="theme-color" content="#050203">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ADRIANA V.">
-<meta property="og:title" content="ADRIANA V. — «Мія». Dark romance 18+">
-<meta property="og:description" content="«Мія» — дарк-романс ADRIANA V. про самотність, небезпечний світ пристрасті та спокуси. Суворо 18+.">
+<meta property="og:title" content="ADRIANA V. | Dark Romance">
+<meta property="og:description" content="Авторка роману «Мія». 18+">
 <meta property="og:url" content="https://adrianav-author.github.io/ua.html">
-<meta property="og:image" content="https://adrianav-author.github.io/assets/share.jpg">
+<meta property="og:image" content="https://adrianav-author.github.io/assets/adriana-v.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://adrianav-author.github.io/ua.html">
-<link rel="icon" type="image/png" sizes="48x48" href="assets/icon-48.png">
-<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/a-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="assets/a-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/a-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/a-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/a-180.png">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>
 /* a script lost on a bad connection: load the page once more, only once */
@@ -77,10 +80,9 @@ addEventListener('error', function (e) { var t = e.target; if (!t || t.tagName !
 <header class="top" id="bar">
   <a class="brand" href="#top">ADRIANA V. <span>18+</span></a>
   <nav class="menu" id="menu" aria-label="Розділи">
-    <a href="#book">Книга</a><a href="#library">Бібліотека</a><a href="#author">Про мене</a><a href="ua-support.html">Підтримати</a><a href="#contacts">Контакти</a>
+    <a href="#library">Книги</a><a href="#author">Автор</a><a href="ua-support.html">Підтримати</a><a href="#contacts">Контакти</a>
   </nav>
   <!-- lang --><div class="lang" role="group" aria-label="Мова"><button type="button" class="soon" data-soon="скоро" data-name="English" aria-label="English" title="English"><span lang="en">EN</span></button><b aria-hidden="true">·</b><button type="button" class="soon" data-soon="скоро" data-name="Français" aria-label="Français" title="Français"><span lang="fr">FR</span></button><b aria-hidden="true">·</b><button type="button" class="soon" data-soon="скоро" data-name="Deutsch" aria-label="Deutsch" title="Deutsch"><span lang="de">DE</span></button><b aria-hidden="true">·</b><button type="button" class="soon" data-soon="скоро" data-name="Español" aria-label="Español" title="Español"><span lang="es">ES</span></button><b aria-hidden="true">·</b><span class="on" lang="uk" aria-current="true" aria-label="Українська">UA</span></div><!-- /lang -->
-  <button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
 </header>
 
 <main>
@@ -97,6 +99,8 @@ addEventListener('error', function (e) { var t = e.target; if (!t || t.tagName !
   <button class="who who-m" id="hare" type="button" aria-pressed="false">Мія: маска зайця</button>
   <button class="who who-r" type="button" data-i="2" aria-pressed="false">Нік</button>
   <div class="veil" aria-hidden="true"></div>
+  <button class="swipe sw-l" type="button" data-n="-1" aria-label="Попередній герой"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+  <button class="swipe sw-r" type="button" data-n="1" aria-label="Наступний герой"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
   <div class="cap">
     <div class="say" id="says">
       <h1 class="on"><span class="l l1">Пристрасть</span> <span class="l l2">завжди починається зсередини</span></h1>
@@ -105,6 +109,7 @@ addEventListener('error', function (e) { var t = e.target; if (!t || t.tagName !
       <p class="vow" data-i="m" aria-hidden="true">Дехто рятує тебе лише для того, щоб забрати те, що залишилось.</p>
     </div>
     <div class="cta">
+      <span class="faces" id="faces" aria-hidden="true"><i data-i="0"></i><i data-i="-1" class="on"></i><i data-i="2"></i></span>
       <a class="btn btn-buy" href="#buy"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-cart"/></svg>Придбати</a>
       <a class="btn btn-line" href="#contacts"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-mail"/></svg>Контакти</a>
       <img class="perch-b still" id="perch-i" src="assets/metelyk-b.webp" width="70" height="70" alt="" aria-hidden="true">
@@ -285,7 +290,7 @@ addEventListener('error', function (e) { var t = e.target; if (!t || t.tagName !
 <div class="reader" id="reader" role="dialog" aria-modal="true" aria-label="Книга «Мія»" hidden>
   <div class="pad" id="pad"></div>
   <a class="ig" id="ig" target="_blank" rel="noopener" hidden></a>
-  <button class="rb rx" id="rx" type="button" aria-label="Закрити книгу"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+  <button class="rb rx" id="rx" type="button" aria-label="Закрити книгу" data-small="Повернути розворот"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
   <div class="rbar">
     <button class="rb" id="rp" type="button" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button>
     <span class="dots" id="dots" aria-hidden="true"></span>
